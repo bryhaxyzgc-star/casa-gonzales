@@ -22,6 +22,8 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
   <button id="bWalk">Recorrer</button>
   <button id="vDoor">Vista desde la puerta</button>
   <button id="vTop">Vista desde arriba</button>
+  <button id="bDay">Día</button>
+  <button id="bLights" class="on">Luces: prendidas</button>
   <button id="bLabels" class="on">Etiquetas</button>
   <button id="bQuality">Calidad: alta</button>
 </div>
@@ -65,7 +67,8 @@ scene.background = new THREE.Color(0xcfe2f0);
 const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.03, 100);
 
 // Luces
-scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b2a6, 1.6));
+const hemi = new THREE.HemisphereLight(0xffffff, 0xb9b2a6, 1.6);
+scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 2.2);
 sun.position.set(2.2, 7, 1.4);
 sun.target.position.set(W / 2, 0, D / 2);
@@ -136,7 +139,7 @@ label('Alero 60 cm', ALERO / 2, H - 0.25, D / 2 + 0.45);
 const ceilLamp = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.03, 24), M.lamp);
 ceilLamp.position.set(ALERO / 2, H - 0.095, D / 2);
 scene.add(ceilLamp);
-const ceilBulb = new THREE.PointLight(0xffe2b0, 1.2, 4, 2);
+const ceilBulb = new THREE.PointLight(0xffe2b0, 5, 6, 2);
 ceilBulb.position.set(ALERO / 2, H - 0.2, D / 2);
 scene.add(ceilBulb);
 label('Luminaria del alero', ALERO / 2, H - 0.25, D / 2 - 0.15);
@@ -187,7 +190,7 @@ label('Tomacorriente', W - 0.05, 1.36, 1.65);
 const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 12, 0, Math.PI), M.lamp);
 lamp.rotation.y = -Math.PI / 2; lamp.position.set(W, 2.50, D / 2);
 scene.add(lamp);
-const bulb = new THREE.PointLight(0xffe2b0, 1.2, 4, 2);
+const bulb = new THREE.PointLight(0xffe2b0, 5, 6, 2);
 bulb.position.set(W - 0.12, 2.45, D / 2);
 scene.add(bulb);
 label('Luminaria 2.50 m', W - 0.1, 2.36, D / 2);
@@ -263,6 +266,26 @@ btn('bLabels').onclick = () => {
   lav.visible = showLabels;
   btn('bLabels').classList.toggle('on', showLabels);
 };
+
+// Día / noche y luminarias
+let isDay = true, lightsOn = true;
+function applyLighting() {
+  scene.background.set(isDay ? 0xcfe2f0 : 0x0e1626);
+  hemi.intensity = isDay ? 1.6 : 0.12;
+  hemi.color.set(isDay ? 0xffffff : 0x8fa3c7);
+  sun.intensity = isDay ? 2.2 : 0.15;
+  sun.color.set(isDay ? 0xffffff : 0x9fb4dd);
+  bulb.visible = ceilBulb.visible = lightsOn;
+  M.lamp.emissiveIntensity = lightsOn ? (isDay ? 0.8 : 1.6) : 0;
+  M.lamp.color.set(lightsOn ? 0xfff6e0 : 0xdddddd);
+  btn('bDay').textContent = isDay ? 'Día' : 'Noche';
+  btn('bDay').classList.toggle('on', !isDay);
+  btn('bLights').textContent = 'Luces: ' + (lightsOn ? 'prendidas' : 'apagadas');
+  btn('bLights').classList.toggle('on', lightsOn);
+}
+btn('bDay').onclick = () => { isDay = !isDay; applyLighting(); };
+btn('bLights').onclick = () => { lightsOn = !lightsOn; applyLighting(); };
+applyLighting();
 
 let high = true;
 btn('bQuality').onclick = () => {
