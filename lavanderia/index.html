@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casa Gonzales · Lavandería 3D</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#dfe8ef}
+#ui{position:absolute;top:12px;left:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px);z-index:5}
+#ui button{border:1px solid #c9ced3;background:#fff;padding:8px 12px;border-radius:8px;font-size:14px;cursor:pointer;color:#222}
+#ui button.on{background:#2b2b2b;color:#fff;border-color:#2b2b2b}
+#ui a{align-self:center;font-size:14px;color:#2b2b2b;margin-right:6px}
+#help{position:absolute;bottom:12px;left:12px;background:rgba(255,255,255,.92);padding:8px 12px;border-radius:8px;font-size:13px;color:#333;max-width:calc(100% - 48px);z-index:5}
+#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(0,0,0,.55);display:none;z-index:5}
+.lbl{background:rgba(255,255,255,.92);padding:2px 7px;border-radius:5px;font-size:12px;color:#222;border:1px solid #cfcfcf;white-space:nowrap;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="ui">
+  <a href="../">&larr; Casa</a>
+  <button id="bOrbit" class="on">Órbita</button>
+  <button id="bWalk">Recorrer</button>
+  <button id="vDoor">Vista desde la puerta</button>
+  <button id="vTop">Vista desde arriba</button>
+  <button id="bLabels" class="on">Etiquetas</button>
+  <button id="bQuality">Calidad: alta</button>
+</div>
+<div id="cross"></div>
+<div id="help"></div>
+
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {PointerLockControls} from 'three/addons/controls/PointerLockControls.js';
+import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+
+// Medidas en metros. x: izquierda -> derecha, z: fondo (0) -> frente/casa (D), y: altura
+const W = 2.40, D = 2.10, H = 2.72, T = 0.15;
+const DOOR_W = 0.80, DOOR_H = 2.10, MURETE_H = 1.28;
+const ALERO = 0.60;
+const LAV_D = 0.50, LAV_H = 0.87;
+
+const isTouch = matchMedia('(pointer: coarse)').matches;
+
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const labelRenderer = new CSS2DRenderer();
+labelRenderer.setSize(innerWidth, innerHeight);
+labelRenderer.domElement.style.position = 'absolute';
+labelRenderer.domElement.style.top = '0';
+labelRenderer.domElement.style.pointerEvents = 'none';
+document.body.appendChild(labelRenderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xcfe2f0);
+
+const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.03, 100);
+
+// Luces
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b2a6, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(2.2, 7, 1.4);
+sun.target.position.set(W / 2, 0, D / 2);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, {left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 15});
+sun.shadow.bias = -0.0008;
+scene.add(sun, sun.target);
+
+// Materiales
+const M = {
+  white:  new THREE.MeshStandardMaterial({color: 0xf5f5f2, roughness: 0.92}),
+  floor:  new THREE.MeshStandardMaterial({color: 0xe9e7e2, roughness: 0.95}),
+  cement: new THREE.MeshStandardMaterial({color: 0x9c978e, roughness: 1}),
+  frame:  new THREE.MeshStandardMaterial({color: 0xd6d6d6, roughness: 0.5, metalness: 0.2}),
+  glass:  new THREE.MeshStandardMaterial({color: 0xbcd8e6, transparent: true, opacity: 0.25, roughness: 0.1}),
+  metal:  new THREE.MeshStandardMaterial({color: 0x8a8a8a, roughness: 0.4, metalness: 0.6}),
+  dark:   new THREE.MeshStandardMaterial({color: 0x4a4a4a, roughness: 0.8}),
+  lamp:   new THREE.MeshStandardMaterial({color: 0xfff6e0, emissive: 0xffe9b8, emissiveIntensity: 0.8}),
+};
+
+// Caja a partir de su esquina mínima (x, y, z)
+function box(w, h, d, x, y, z, mat, cast = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x + w / 2, y + h / 2, z + d / 2);
+  m.castShadow = cast; m.receiveShadow = true;
+  scene.add(m);
+  return m;
+}
+
+const labels = [];
+function label(text, x, y, z) {
+  const div = document.createElement('div');
+  div.className = 'lbl'; div.textContent = text;
+  const o = new CSS2DObject(div);
+  o.position.set(x, y, z);
+  scene.add(o); labels.push(o);
+}
+
+// Piso del patio y piso de la casa
+box(W, 0.02, D, 0, -0.02, 0, M.floor, false);
+box(W + 2 * T, 0.02, 1.6, -T, -0.02, D, M.floor, false);
+
+// Sumidero al centro
+const drain = new THREE.Mesh(new THREE.CircleGeometry(0.05, 24), M.dark);
+drain.rotation.x = -Math.PI / 2; drain.position.set(W / 2, 0.002, D / 2);
+scene.add(drain);
+label('Sumidero', W / 2, 0.12, D / 2);
+
+// Paredes
+box(W + 2 * T, H, T, -T, 0, -T, M.white);          // fondo
+box(T, H, D, -T, 0, 0, M.white);                   // izquierda
+box(T, H, D, W, 0, 0, M.white);                    // derecha
+box(T, H, T, -T, 0, D, M.white);                   // esquina frente izq.
+box(T, H, T, W, 0, D, M.white);                    // esquina frente der.
+box(W - DOOR_W, MURETE_H, T, DOOR_W, 0, D, M.white); // murete 1.28
+box(W, H - DOOR_H, T, 0, DOOR_H, D, M.white);      // dintel sobre puerta y ventana
+
+// Murito 40 x 5 en la esquina fondo-izquierda
+box(0.40, H, 0.05, 0, 0, 0, M.white);
+label('Murito 40 × 5 cm', 0.20, 1.9, 0.05);
+
+// Alero 60 cm sobre la pared izquierda, con luminaria al centro
+box(ALERO, 0.08, D, 0, H - 0.08, 0, M.white);
+label('Alero 60 cm', ALERO / 2, H - 0.25, D / 2 + 0.45);
+const ceilLamp = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.03, 24), M.lamp);
+ceilLamp.position.set(ALERO / 2, H - 0.095, D / 2);
+scene.add(ceilLamp);
+const ceilBulb = new THREE.PointLight(0xffe2b0, 1.2, 4, 2);
+ceilBulb.position.set(ALERO / 2, H - 0.2, D / 2);
+scene.add(ceilBulb);
+label('Luminaria del alero', ALERO / 2, H - 0.25, D / 2 - 0.15);
+
+// Ventana 160 sobre el murete
+const wx = DOOR_W, ww = W - DOOR_W, wy = MURETE_H, wh = DOOR_H - MURETE_H, wz = D + T / 2;
+box(ww, wh, 0.01, wx, wy, wz - 0.005, M.glass, false);
+box(ww, 0.04, 0.05, wx, wy, wz - 0.025, M.frame);
+box(ww, 0.04, 0.05, wx, wy + wh - 0.04, wz - 0.025, M.frame);
+box(0.04, wh, 0.05, wx, wy, wz - 0.025, M.frame);
+box(0.04, wh, 0.05, wx + ww - 0.04, wy, wz - 0.025, M.frame);
+box(0.04, wh, 0.05, wx + ww / 2 - 0.02, wy, wz - 0.025, M.frame);
+label('Ventana 160 · murete 1.28 m', wx + ww / 2, MURETE_H + 0.1, D - 0.05);
+
+// Puerta 80 (abierta hacia adentro, pegada a la pared izquierda)
+box(0.04, DOOR_H, DOOR_W, 0.0, 0, D - DOOR_W, M.white);
+label('Puerta 80 cm', DOOR_W / 2, 1.0, D + 0.05);
+
+// Lavadero de cemento en la pared derecha
+const lx = W - LAV_D;
+box(LAV_D, 0.05, 0.40, lx, 0.75, 0, M.cement);              // repisa superior
+box(LAV_D, 0.05, 0.40, lx, 0.30, 0, M.cement);              // repisa inferior
+box(LAV_D, LAV_H, 0.05, lx, 0, 0.40, M.cement);             // muro entre repisa y poza
+box(LAV_D, LAV_H, 0.05, lx, 0, 1.05, M.cement);             // muro final
+box(LAV_D, 0.05, 0.60, lx, 0.55, 0.45, M.cement);           // fondo de la poza
+box(0.05, LAV_H - 0.55, 0.60, lx, 0.55, 0.45, M.cement);    // borde frontal de la poza
+label('Repisa 40', lx + 0.25, 0.95, 0.20);
+label('Lavadero de cemento · 110 × 50 × 87', lx + 0.25, 1.05, 0.75);
+
+// Espacio de lavadora (contorno)
+const lav = new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.BoxGeometry(0.60, 0.85, 0.60)),
+  new THREE.LineDashedMaterial({color: 0x555555, dashSize: 0.05, gapSize: 0.04}));
+lav.computeLineDistances();
+lav.position.set(W - 0.32, 0.425, 1.12 + 0.32);
+scene.add(lav);
+label('Espacio lavadora', W - 0.32, 0.95, 1.44);
+
+// Puntos en la pared derecha
+function stub(r, len, y, z, mat) {
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 16), mat);
+  c.rotation.z = Math.PI / 2; c.position.set(W - len / 2, y, z);
+  scene.add(c);
+}
+stub(0.012, 0.05, 1.15, 0.75, M.metal);
+stub(0.012, 0.05, 1.15, 1.35, M.metal);
+label('Agua', W - 0.05, 1.24, 0.75);
+label('Agua', W - 0.05, 1.24, 1.35);
+stub(0.025, 0.04, 0.65, 1.25, M.dark);
+label('Desagüe lavadora', W - 0.05, 0.56, 1.25);
+box(0.02, 0.08, 0.12, W - 0.02, 1.21, 1.59, M.white);
+label('Tomacorriente', W - 0.05, 1.36, 1.65);
+
+// Luminaria al centro de la pared derecha a 2.50 m
+const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 12, 0, Math.PI), M.lamp);
+lamp.rotation.y = -Math.PI / 2; lamp.position.set(W, 2.50, D / 2);
+scene.add(lamp);
+const bulb = new THREE.PointLight(0xffe2b0, 1.2, 4, 2);
+bulb.position.set(W - 0.12, 2.45, D / 2);
+scene.add(bulb);
+label('Luminaria 2.50 m', W - 0.1, 2.36, D / 2);
+
+// ---------- Controles ----------
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.enableDamping = true;
+orbit.maxPolarAngle = Math.PI * 0.95;
+orbit.minDistance = 0.3; orbit.maxDistance = 12;
+
+const walk = new PointerLockControls(camera, document.body);
+const keys = {};
+addEventListener('keydown', e => keys[e.code] = true);
+addEventListener('keyup', e => keys[e.code] = false);
+
+const help = document.getElementById('help');
+const cross = document.getElementById('cross');
+const btn = id => document.getElementById(id);
+
+function setView(pos, target) {
+  camera.position.set(...pos);
+  orbit.target.set(...target);
+  orbit.update();
+}
+function viewOverview() { setView([-1.4, 3.6, 4.2], [W / 2, 0.8, D / 2]); }
+function viewDoor() { setView([0.40, 1.60, D + 0.9], [1.5, 1.0, 0.4]); }
+function viewTop() { setView([W / 2, 6.5, D / 2 + 0.01], [W / 2, 0, D / 2]); }
+
+function setMode(m) {
+  btn('bOrbit').classList.toggle('on', m === 'orbit');
+  btn('bWalk').classList.toggle('on', m === 'walk');
+  if (m === 'orbit') {
+    help.textContent = isTouch
+      ? 'Un dedo: girar · Dos dedos: zoom y mover'
+      : 'Arrastra: girar · Rueda: zoom · Clic derecho: mover';
+  }
+}
+
+btn('bOrbit').onclick = () => { if (walk.isLocked) walk.unlock(); setMode('orbit'); };
+btn('bWalk').onclick = () => {
+  if (isTouch) {
+    // En celular: vista a la altura de los ojos y giro alrededor de un punto cercano
+    setView([0.5, 1.6, 1.7], [0.9, 1.5, 1.2]);
+    setMode('walk');
+    help.textContent = 'Desliza para mirar alrededor · Dos dedos para acercarte';
+    return;
+  }
+  if (camera.position.y > 2 || camera.position.x < 0 || camera.position.x > W || camera.position.z < 0 || camera.position.z > D + 1.5) {
+    camera.position.set(0.4, 1.6, D + 0.6);
+    camera.lookAt(1.5, 1.2, 0.4);
+  }
+  camera.position.y = 1.6;
+  walk.lock();
+};
+walk.addEventListener('lock', () => {
+  orbit.enabled = false; setMode('walk'); cross.style.display = 'block';
+  help.textContent = 'W A S D o flechas: caminar · Mouse: mirar · Esc: salir';
+});
+walk.addEventListener('unlock', () => {
+  cross.style.display = 'none';
+  const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+  orbit.target.copy(camera.position).addScaledVector(dir, 1.2);
+  orbit.enabled = true; orbit.update(); setMode('orbit');
+});
+
+btn('vDoor').onclick = () => { if (walk.isLocked) walk.unlock(); viewDoor(); };
+btn('vTop').onclick = () => { if (walk.isLocked) walk.unlock(); viewTop(); };
+
+let showLabels = true;
+btn('bLabels').onclick = () => {
+  showLabels = !showLabels;
+  labels.forEach(l => l.visible = showLabels);
+  lav.visible = showLabels;
+  btn('bLabels').classList.toggle('on', showLabels);
+};
+
+let high = true;
+btn('bQuality').onclick = () => {
+  high = !high;
+  renderer.shadowMap.enabled = high;
+  renderer.setPixelRatio(high ? Math.min(devicePixelRatio, 1.5) : 0.8);
+  scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+  btn('bQuality').textContent = 'Calidad: ' + (high ? 'alta' : 'baja');
+};
+
+// Choques simples al caminar
+function blocked(x, z) {
+  const r = 0.18;
+  if (x < r || x > W - r || z < r) return true;
+  if (z > D + 1.4) return true;
+  if (z > D - r && z < D + T + r && x > DOOR_W - r) return true;   // murete / ventana
+  if (x > W - LAV_D - r && z < 1.10 + r) return true;            // lavadero
+  return false;
+}
+
+const clock = new THREE.Clock();
+function tick() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (walk.isLocked) {
+    const speed = 1.4 * dt;
+    const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+    const s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+    const px = camera.position.x, pz = camera.position.z;
+    if (f) walk.moveForward(f * speed);
+    if (s) walk.moveRight(s * speed);
+    if (blocked(camera.position.x, camera.position.z)) camera.position.set(px, 1.6, pz);
+  } else {
+    orbit.update();
+  }
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  labelRenderer.setSize(innerWidth, innerHeight);
+});
+
+viewOverview();
+setMode('orbit');
+tick();
+</script>
+</body>
+</html>
