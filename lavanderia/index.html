@@ -122,7 +122,9 @@ box(T, H, D, W, 0, 0, M.white);                    // derecha
 box(T, H, T, -T, 0, D, M.white);                   // esquina frente izq.
 box(T, H, T, W, 0, D, M.white);                    // esquina frente der.
 box(W - DOOR_W, MURETE_H, T, DOOR_W, 0, D, M.white); // murete 1.28
-box(W, H - DOOR_H, T, 0, DOOR_H, D, M.white);      // dintel sobre puerta y ventana
+// Techo de la casa (cocina) a 2.72: el vano sube libre hasta aquí, sin dintel
+box(W + 2 * T, 0.12, 1.6, -T, H, D, M.white);
+label('Hacia la cocina', W / 2, 1.9, D + 0.9);
 
 // Murito 40 x 5 en la esquina fondo-izquierda
 box(0.40, H, 0.05, 0, 0, 0, M.white);
@@ -139,15 +141,8 @@ ceilBulb.position.set(ALERO / 2, H - 0.2, D / 2);
 scene.add(ceilBulb);
 label('Luminaria del alero', ALERO / 2, H - 0.25, D / 2 - 0.15);
 
-// Ventana 160 sobre el murete
-const wx = DOOR_W, ww = W - DOOR_W, wy = MURETE_H, wh = DOOR_H - MURETE_H, wz = D + T / 2;
-box(ww, wh, 0.01, wx, wy, wz - 0.005, M.glass, false);
-box(ww, 0.04, 0.05, wx, wy, wz - 0.025, M.frame);
-box(ww, 0.04, 0.05, wx, wy + wh - 0.04, wz - 0.025, M.frame);
-box(0.04, wh, 0.05, wx, wy, wz - 0.025, M.frame);
-box(0.04, wh, 0.05, wx + ww - 0.04, wy, wz - 0.025, M.frame);
-box(0.04, wh, 0.05, wx + ww / 2 - 0.02, wy, wz - 0.025, M.frame);
-label('Ventana 160 · murete 1.28 m', wx + ww / 2, MURETE_H + 0.1, D - 0.05);
+// Vano abierto de 160 × 1.44 sobre el murete (sin muro ni vidrio)
+label('Vano abierto 160 × 1.44 · murete 1.28 m', DOOR_W + (W - DOOR_W) / 2, MURETE_H + 0.1, D - 0.05);
 
 // Puerta 80 (abierta hacia adentro, pegada a la pared izquierda)
 box(0.04, DOOR_H, DOOR_W, 0.0, 0, D - DOOR_W, M.white);
