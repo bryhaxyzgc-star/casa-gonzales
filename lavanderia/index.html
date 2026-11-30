@@ -234,6 +234,10 @@ const TILE_OPTIONS = [
   {id: 'perla', name: 'Mármol gris perla', note: 'Tu propuesta', seed: 11,
    base: '#f1f2f5', cloud: ['rgba(208,211,218,.28)', 12],
    veins: [[3, 'rgba(255,255,255,.85)', 2.6], [6, 'rgba(178,181,189,.32)', 0.8]], dots: 5, grout: '#cfd1d6'},
+  {id: 'armani', name: 'Armani Grey Pulido', note: 'Cassinelli · SKU 116884', seed: 57,
+   base: '#f0ece4', cloud: ['rgba(214,207,195,.26)', 18],
+   veins: [[2, 'rgba(255,255,252,.7)', 4.2], [2, 'rgba(255,255,252,.55)', 1.3]],
+   cracks: [9, 'rgba(158,150,136,.32)', 0.7], dots: 0, grout: '#e2ddd2'},
   {id: 'calacatta', name: 'Calacatta cálido', note: 'Alternativa', seed: 21,
    base: '#f4f1eb', cloud: ['rgba(226,219,206,.35)', 8],
    veins: [[2, 'rgba(168,152,128,.6)', 3], [5, 'rgba(160,154,146,.35)', 0.9]], dots: 0, grout: '#ddd6ca'},
@@ -276,6 +280,22 @@ function tileTexture(o) {
         g.stroke();
       }
     }
+    // Craquelado: hilos finos que se ramifican en direcciones variadas
+    if (o.cracks) {
+      const [n, col, w] = o.cracks;
+      const crack = (x, y, ang, len, depth) => {
+        g.strokeStyle = col; g.lineWidth = w * (depth ? 0.7 : 1);
+        g.beginPath(); g.moveTo(x, y);
+        for (let s = 0; s < len; s++) {
+          ang += (r() - 0.5) * 0.9;
+          x += Math.cos(ang) * 6; y += Math.sin(ang) * 6;
+          g.lineTo(x, y);
+          if (depth < 2 && r() < 0.06) { g.stroke(); crack(x, y, ang + (r() - 0.5) * 2, len * 0.5, depth + 1); g.lineWidth = w * (depth ? 0.7 : 1); g.beginPath(); g.moveTo(x, y); }
+        }
+        g.stroke();
+      };
+      for (let k = 0; k < n; k++) crack(ox + r() * P, oy + r() * P, r() * Math.PI * 2, 8 + r() * 22, 0);
+    }
     for (let i = 0; i < (o.dots || 0); i++) { g.fillStyle = 'rgba(110,110,116,.45)'; g.fillRect(ox + r() * P, oy + r() * P, 2, 2); }
     g.restore();
   }
@@ -288,6 +308,7 @@ function tileTexture(o) {
   return t;
 }
 const tileCache = {};
+window.tileCache = tileCache;   // para revisar las texturas desde la consola
 const getTile = id => tileCache[id] || (tileCache[id] = tileTexture(TILE_OPTIONS.find(o => o.id === id)));
 const marble = getTile('perla');
 const envTex = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
