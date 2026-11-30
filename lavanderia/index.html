@@ -46,6 +46,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
 
   <section>
     <h2>Techo</h2>
+    <div class="seg"><button id="bRoofA" class="on">A · Plano 2.72</button><button id="bRoofB">B · En caída</button></div>
     <div class="row" id="tRoof"><span>Abrir techo corredizo</span><span class="sw"></span></div>
   </section>
 
@@ -168,6 +169,7 @@ const M = {
   plank:  new THREE.MeshStandardMaterial({map: woodTexture(true), roughness: 0.6}),
   poly:   new THREE.MeshStandardMaterial({color: 0xf8f8f6, transparent: true, opacity: 0.72, roughness: 0.4, side: THREE.DoubleSide, depthWrite: false}),
   pvc:    new THREE.MeshStandardMaterial({color: 0xeeeeec, roughness: 0.5}),
+  glass:  new THREE.MeshStandardMaterial({color: 0xbcd8e6, transparent: true, opacity: 0.3, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false}),
 };
 M.wood.userData.grain = M.plank.userData.grain = true;
 
@@ -187,7 +189,7 @@ function grainUV(geo, dims) {
 // Capas: Obra (siempre visible) y Acabados
 const acab = new THREE.Group();
 scene.add(acab);
-let target = scene, layer = 'obra';
+let target = scene, layer = 'obra', opt = null;   // opt: opción de techo (A/B) de lo que se crea
 
 function box(w, h, d, x, y, z, mat, cast = true) {
   const geo = new THREE.BoxGeometry(w, h, d);
@@ -214,6 +216,7 @@ function label(text, x, y, z) {
   const o = new CSS2DObject(div);
   o.position.set(x, y, z);
   o.userData.layer = layer;
+  o.userData.opt = opt;
   target.add(o); labels.push(o);
 }
 
@@ -307,32 +310,37 @@ label('Alero forrado en madera', ALERO / 2, H - 0.4, 0.5);
 // Techo: policarbonato alveolar blanco con aluminio tono madera.
 // Mitad del fondo corrediza (se desliza hacia la cocina por encima de la fija).
 const RX = ALERO, RW = W - ALERO;
-const roof = new THREE.Group();
-roof.position.set(0, ROOF_BACK, 0);
-roof.rotation.x = -Math.atan2(ROOF_FRONT - ROOF_BACK, D);
-acab.add(roof);
-const slide = new THREE.Group();
-roof.add(slide);
 const ribs = [0, 0.60, 1.20, RW - 0.05].map(v => RX + v);
 
-target = roof;
-box(RW, 0.008, D / 2, RX, 0, D / 2, M.poly, false);
-ribs.forEach(x => box(0.05, 0.05, D / 2, x, -0.05, D / 2, M.wood));
-box(RW, 0.05, 0.05, RX, -0.05, D / 2, M.wood);
-box(RW, 0.05, 0.05, RX, -0.05, D - 0.05, M.wood);
-box(0.03, 0.03, D, RX, 0, 0, M.wood);
-box(0.03, 0.03, D, W - 0.03, 0, 0, M.wood);
-label('Techo fijo · policarbonato blanco', RX + RW / 2, -0.2, D * 0.75);
+function buildRoof(parent, backY, frontY) {
+  const roof = new THREE.Group();
+  roof.position.set(0, backY, 0);
+  roof.rotation.x = -Math.atan2(frontY - backY, D);
+  parent.add(roof);
+  const slide = new THREE.Group();
+  roof.add(slide);
+  target = roof;
+  box(RW, 0.008, D / 2, RX, 0, D / 2, M.poly, false);
+  ribs.forEach(x => box(0.05, 0.05, D / 2, x, -0.05, D / 2, M.wood));
+  box(RW, 0.05, 0.05, RX, -0.05, D / 2, M.wood);
+  box(RW, 0.05, 0.05, RX, -0.05, D - 0.05, M.wood);
+  box(0.03, 0.03, D, RX, 0, 0, M.wood);
+  box(0.03, 0.03, D, W - 0.03, 0, 0, M.wood);
+  label('Techo fijo · policarbonato blanco', RX + RW / 2, -0.2, D * 0.75);
+  target = slide;
+  box(RW, 0.008, D / 2 + 0.02, RX, 0.07, 0, M.poly, false);
+  ribs.forEach(x => box(0.05, 0.04, D / 2 + 0.02, x, 0.03, 0, M.wood));
+  box(RW, 0.04, 0.05, RX, 0.03, 0, M.wood);
+  box(RW, 0.04, 0.05, RX, 0.03, D / 2 - 0.03, M.wood);
+  label('Techo corredizo', RX + RW / 2, -0.2, D / 4);
+  target = parent;
+  return slide;
+}
 
-target = slide;
-box(RW, 0.008, D / 2 + 0.02, RX, 0.07, 0, M.poly, false);
-ribs.forEach(x => box(0.05, 0.04, D / 2 + 0.02, x, 0.03, 0, M.wood));
-box(RW, 0.04, 0.05, RX, 0.03, 0, M.wood);
-box(RW, 0.04, 0.05, RX, 0.03, D / 2 - 0.03, M.wood);
-label('Techo corredizo', RX + RW / 2, -0.2, D / 4);
-
-// Canaleta en el fondo y bajante en L que descarga en la poza
-target = acab;
+// ---- Opción A: techo a 2.72 con caída al fondo, bajante en L a la poza ----
+const roofA = new THREE.Group(); acab.add(roofA);
+opt = 'A';
+const slideA = buildRoof(roofA, ROOF_BACK, ROOF_FRONT);
 box(RW, 0.10, 0.12, RX, ROOF_BACK - 0.12, 0, M.wood);
 label('Canaleta', RX + RW / 2, ROOF_BACK - 0.25, 0.08);
 const px = W - 0.06, pz = 0.07, top = ROOF_BACK - 0.10, elbowY = 1.38, endZ = 0.62;
@@ -347,6 +355,38 @@ elbow(px, elbowY, endZ);
 cyl(0.04, 0.12, 'y', px, elbowY - 0.06, endZ, M.pvc);                     // codo de salida hacia abajo
 label('Bajante en L → cae a la poza', px - 0.1, elbowY + 0.12, (pz + endZ) / 2);
 
+// ---- Opción B: techo en caída hacia la cocina, ventanitas en la pared del fondo ----
+const roofB = new THREE.Group(); acab.add(roofB);
+opt = 'B';
+const B_BACK = 3.00, B_FRONT = H + 0.12;
+const slideB = buildRoof(roofB, B_BACK, B_FRONT);
+// Ventanitas sobre la pared del fondo (de 2.72 a 3.00)
+const bh = B_BACK - H, nV = 3, vw = RW / nV, bz = -T / 2;
+for (let i = 0; i < nV; i++) {
+  const x0 = RX + i * vw;
+  box(vw - 0.04, bh - 0.06, 0.008, x0 + 0.02, H + 0.03, bz - 0.004, M.glass, false);
+  box(vw, 0.04, 0.06, x0, H, bz - 0.03, M.wood);
+  box(vw, 0.04, 0.06, x0, B_BACK - 0.04, bz - 0.03, M.wood);
+  box(0.04, bh, 0.06, x0, H, bz - 0.03, M.wood);
+}
+box(0.04, bh, 0.06, W - 0.04, H, bz - 0.03, M.wood);
+label('Ventanitas proyectantes · ventilan el humo', RX + RW / 2, H - 0.12, 0.12);
+// Pared derecha sube en caída para cerrar el costado
+const gable = new THREE.Shape();
+gable.moveTo(0, H); gable.lineTo(D + T, H); gable.lineTo(D + T, B_FRONT); gable.lineTo(-T, B_BACK); gable.lineTo(-T, H); gable.closePath();
+const gMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(gable, {depth: T, bevelEnabled: false}), M.white);
+gMesh.rotation.y = -Math.PI / 2; gMesh.position.x = W + T;
+gMesh.castShadow = gMesh.receiveShadow = true;
+roofB.add(gMesh);
+// Canaleta al frente y bajante en la esquina frente-derecha hasta un sumidero nuevo
+box(RW, 0.10, 0.12, RX, B_FRONT - 0.17, D - 0.12, M.wood);
+label('Canaleta al frente', RX + RW / 2, B_FRONT - 0.3, D - 0.1);
+const bx = W - 0.12, bzz = D - 0.12, btop = B_FRONT - 0.15;
+cyl(0.04, btop - 0.10, 'y', bx, (btop + 0.10) / 2, bzz, M.pvc);
+box(0.16, 0.006, 0.16, bx - 0.08, 0, bzz - 0.08, M.dark, false);
+label('Bajante → sumidero nuevo en la esquina', bx - 0.1, 1.9, bzz);
+
+opt = null;
 target = scene; layer = 'obra';
 
 // ================= CONTROLES =================
@@ -410,12 +450,22 @@ $('vTop').onclick = () => { if (walk.isLocked) walk.unlock(); viewTop(); };
 $('vAll').onclick = () => { if (walk.isLocked) walk.unlock(); viewOverview(); };
 
 // Estado
-let showLabels = true, acabOn = true, roofOpen = false, isDay = true, lightsOn = true, high = true;
+let showLabels = true, acabOn = true, roofOpen = false, isDay = true, lightsOn = true, high = true, roofOpt = 'A';
 
 function refreshLabels() {
-  labels.forEach(l => l.visible = showLabels && (l.userData.layer === 'obra' || acabOn));
+  labels.forEach(l => l.visible = showLabels &&
+    (l.userData.layer === 'obra' || (acabOn && (!l.userData.opt || l.userData.opt === roofOpt))));
   lav.visible = showLabels;
 }
+function setRoofOpt(o) {
+  roofOpt = o;
+  roofA.visible = o === 'A'; roofB.visible = o === 'B';
+  $('bRoofA').classList.toggle('on', o === 'A');
+  $('bRoofB').classList.toggle('on', o === 'B');
+  refreshLabels();
+}
+$('bRoofA').onclick = () => setRoofOpt('A');
+$('bRoofB').onclick = () => setRoofOpt('B');
 function applyLighting() {
   const covered = acabOn && !roofOpen;
   scene.background.set(isDay ? 0xcfe2f0 : 0x0e1626);
@@ -465,7 +515,7 @@ const clock = new THREE.Clock();
 function tick() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const goal = roofOpen ? D / 2 - 0.04 : 0;
-  slide.position.z += (goal - slide.position.z) * Math.min(1, dt * 3);
+  for (const s of [slideA, slideB]) s.position.z += (goal - s.position.z) * Math.min(1, dt * 3);
   if (walk.isLocked) {
     const speed = 1.4 * dt;
     const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
@@ -490,7 +540,7 @@ addEventListener('resize', () => {
 
 viewOverview();
 setMode('orbit');
-refreshLabels();
+setRoofOpt('A');
 applyLighting();
 tick();
 </script>
