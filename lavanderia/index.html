@@ -107,8 +107,8 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
     <details open>
       <summary><span class="ico">◫</span>Lavadero<span class="val" id="vLav"></span></summary>
       <div class="pane">
-        <div class="row on" id="tGloss"><span>Brillo en la zona del lavadero</span><span class="sw"></span></div>
-        <div class="hint">Apagado: todo el porcelanato queda mate (pared 2, los 60 cm de la pared 1 y el lavadero).</div>
+        <div class="row on" id="tGloss"><span>Brillo en las paredes cercanas</span><span class="sw"></span></div>
+        <div class="hint">Apagado: la pared 2 y los 60 cm de la pared 1 quedan mate. El lavadero siempre es brillante.</div>
         <div class="tiles" id="lavList"></div>
       </div>
     </details>
@@ -209,10 +209,10 @@ sun.shadow.bias = -0.0008;
 scene.add(sun, sun.target);
 
 // Textura de madera generada (vetas; con o sin juntas de tablillas)
-function woodTexture(planks) {
+function woodTexture(planks, base = '#a8764a') {
   const c = document.createElement('canvas'); c.width = c.height = 512;
   const g = c.getContext('2d');
-  g.fillStyle = '#a8764a'; g.fillRect(0, 0, 512, 512);
+  g.fillStyle = base; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 140; i++) {
     const y = Math.random() * 512, a = 0.08 + Math.random() * 0.3;
     g.strokeStyle = Math.random() < 0.7 ? `rgba(92,56,30,${a})` : `rgba(200,150,100,${a})`;
@@ -417,12 +417,16 @@ const M = {
   pvc:    new THREE.MeshStandardMaterial({color: 0xeeeeec, roughness: 0.5}),
   glass:  new THREE.MeshStandardMaterial({color: 0xbcd8e6, transparent: true, opacity: 0.3, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false}),
 };
-M.wood.userData.grain = M.plank.userData.grain = true;
+// Listones del panel decorativo: roble claro / caramelo, y fondo oscuro entre listones
+M.slat = new THREE.MeshStandardMaterial({map: woodTexture(false, '#c0915f'), roughness: 0.6});
+M.slatBack = new THREE.MeshStandardMaterial({color: 0x3b2d22, roughness: 0.9});
+M.fixture = new THREE.MeshStandardMaterial({color: 0x2a2a2a, roughness: 0.45, metalness: 0.5});
+M.wood.userData.grain = M.plank.userData.grain = M.slat.userData.grain = true;
 // El lavadero tiene su propio porcelanato (puede ser distinto al de las paredes)
 M.lavGloss = M.tileGloss.clone();
 M.lavMate = M.tileMate.clone();
 // Luz ambiental rebotada (entorno) en los materiales opacos; su intensidad cambia con día/noche
-const envMats = [M.white, M.floor, M.cement, M.wood, M.plank, M.tileMate, M.lavMate, M.pvc, M.metal];
+const envMats = [M.white, M.floor, M.cement, M.wood, M.plank, M.tileMate, M.lavMate, M.pvc, M.metal, M.slat, M.slatBack, M.fixture];
 envMats.forEach(m => { m.envMap = envTex; });
 
 // UVs en metros: la veta sigue el lado más largo de cada pieza (0.6 m por repetición de textura)
@@ -624,6 +628,28 @@ const grateHole = new THREE.Mesh(new THREE.RingGeometry(0.012, 0.045, 28), M.dar
 grateHole.rotation.x = -Math.PI / 2; grateHole.position.set(W / 2, 0.015, D / 2);
 acab.add(grateHole);
 
+// Panel de listones de madera en la pared 2, centrado en la luminaria (30 cm a cada lado),
+// desde el borde del porcelanato (1.80) hasta el techo (2.72)
+const SL_Z0 = D / 2 - 0.30, SL_W = 0.60, SL_Y0 = 1.80, SL_H = H - SL_Y0;
+box(0.008, SL_H, SL_W, W - 0.008, SL_Y0, SL_Z0, M.slatBack, false);          // fondo oscuro
+const nSl = 13, slW = 0.03, gap = (SL_W - nSl * slW) / (nSl - 1);
+for (let i = 0; i < nSl; i++) box(0.022, SL_H, slW, W - 0.03, SL_Y0, SL_Z0 + i * (slW + gap), M.slat);
+label('Panel de listones de madera · 60 cm', W - 0.05, 2.15, D / 2);
+
+// Luminaria lineal de 60 cm sobre el panel: luz hacia abajo que baña los listones y alumbra la poza
+const fixture = new THREE.Group(); acab.add(fixture);
+const fx = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.05, SL_W), M.fixture);
+fx.position.set(W - 0.065, H - 0.12, D / 2); fixture.add(fx);
+const diff = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.006, SL_W - 0.02), M.lamp);
+diff.position.set(W - 0.065, H - 0.148, D / 2); fixture.add(diff);
+const fxArm = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.02, 0.04), M.fixture);
+fxArm.position.set(W - 0.0475, H - 0.12, D / 2); fixture.add(fxArm);
+const spot = new THREE.SpotLight(0xfff3e2, 9, 4, 1.0, 0.7, 2);       // ~4000K, blanco neutro
+spot.position.set(W - 0.07, H - 0.16, D / 2);
+spot.target.position.set(W - 0.35, 0.6, D / 2);
+acab.add(spot, spot.target);
+label('Luminaria lineal LED 60 cm · 4000K', W - 0.15, H - 0.28, D / 2 + 0.1);
+
 // Forro del alero: machihembrado tono madera
 box(ALERO, 0.012, D, 0, H - 0.092, 0, M.plank);
 label('Alero forrado en madera', ALERO / 2, H - 0.4, 0.5);
@@ -755,7 +781,7 @@ function setLav(id) {
 }
 function applyGloss() {
   glossWall.forEach(m => { m.material = glossOn ? M.tileGloss : M.tileMate; });
-  lavTiles.forEach(m => { m.material = glossOn ? M.lavGloss : M.lavMate; });
+  lavTiles.forEach(m => { m.material = M.lavGloss; });   // el lavadero siempre es brillante
   toggleRow('tGloss', glossOn);
 }
 $('tGloss').onclick = () => { glossOn = !glossOn; applyGloss(); };
@@ -901,7 +927,11 @@ function applyLighting() {
   envMats.forEach(m => { m.envMapIntensity = amb; });
   M.tileGloss.envMapIntensity = M.lavGloss.envMapIntensity = isDay ? 0.4 : (lightsOn ? 0.07 : 0.02);
   sun.color.set(isDay ? 0xffffff : 0x9fb4dd);
-  bulb.visible = ceilBulb.visible = lightsOn;
+  ceilBulb.visible = lightsOn;
+  // Con acabados, la luminaria lineal reemplaza al foco de obra de la pared 2 (usa el mismo punto de luz)
+  bulb.visible = lightsOn && !acabOn;
+  lamp.visible = !acabOn;
+  spot.visible = lightsOn;
   M.lamp.emissiveIntensity = lightsOn ? (isDay ? 0.8 : 1.6) : 0;
   M.lamp.color.set(lightsOn ? 0xfff6e0 : 0xdddddd);
   $('bDayOn').classList.toggle('on', isDay);
