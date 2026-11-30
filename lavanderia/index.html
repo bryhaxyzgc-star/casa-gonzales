@@ -91,7 +91,6 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
       <summary><span class="ico">⌂</span>Techo<span class="val" id="vTecho">A · Plano</span></summary>
       <div class="pane">
         <div class="seg"><button id="bRoofA" class="on">A · Plano 2.72</button><button id="bRoofB">B · En caída</button></div>
-        <div class="row" id="tRoof"><span>Abrir techo corredizo</span><span class="sw"></span></div>
         <div class="hint">Policarbonato blanco con aluminio tono madera. La mitad del fondo es corrediza.</div>
       </div>
     </details>
@@ -121,6 +120,27 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
       </div>
     </details>
 
+    <details>
+      <summary><span class="ico">▯</span>Puerta<span class="val" id="vDoorD"></span></summary>
+      <div class="pane">
+        <div class="tiles" id="doorList"></div>
+        <div class="hint">Serie 62 en aluminio negro con vidrio empavonado. Arriba, sobreluz fija transparente hasta el techo.</div>
+      </div>
+    </details>
+
+    <div class="group">Interacción</div>
+
+    <details open>
+      <summary><span class="ico">↔</span>Abrir y cerrar<span class="val" id="vInt"></span></summary>
+      <div class="pane">
+        <div class="row" id="tDoor"><span>Puerta abierta</span><span class="sw"></span></div>
+        <div class="row" id="tWin"><span>Ventana abierta</span><span class="sw"></span></div>
+        <div class="row on" id="tRack"><span>Tendedero desplegado</span><span class="sw"></span></div>
+        <div class="row" id="tRoof"><span>Techo corredizo abierto</span><span class="sw"></span></div>
+        <div class="hint">También puedes tocar la puerta, la ventana o el tendedero directamente en el 3D.</div>
+      </div>
+    </details>
+
     <div class="group">Visualización</div>
 
     <details open>
@@ -135,7 +155,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
       <summary><span class="ico">◎</span>Cámara<span class="val" id="vCam">Órbita</span></summary>
       <div class="pane">
         <div class="seg"><button id="bOrbit" class="on">Órbita</button><button id="bWalk">Recorrer</button></div>
-        <div class="seg"><button id="vDoor">Desde la puerta</button><button id="vTop">Desde arriba</button></div>
+        <div class="seg"><button id="vDoor">Desde la cocina</button><button id="vTop">Desde arriba</button></div>
         <div class="seg"><button id="vAll" style="grid-column:span 2">Vista general</button></div>
       </div>
     </details>
@@ -415,7 +435,7 @@ const M = {
   plank:  new THREE.MeshStandardMaterial({map: woodTexture(true), roughness: 0.6}),
   poly:   new THREE.MeshStandardMaterial({color: 0xf8f8f6, transparent: true, opacity: 0.72, roughness: 0.4, side: THREE.DoubleSide, depthWrite: false}),
   pvc:    new THREE.MeshStandardMaterial({color: 0xeeeeec, roughness: 0.5}),
-  glass:  new THREE.MeshStandardMaterial({color: 0xbcd8e6, transparent: true, opacity: 0.3, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false}),
+  glass:  new THREE.MeshStandardMaterial({color: 0xe6f2f5, transparent: true, opacity: 0.12, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false}),
 };
 // Listones del panel decorativo: roble claro / caramelo, y fondo oscuro entre listones
 M.slat = new THREE.MeshStandardMaterial({map: woodTexture(false, '#c0915f'), roughness: 0.6});
@@ -544,7 +564,7 @@ label('Luminaria del alero', ALERO / 2, H - 0.25, D / 2 - 0.15);
 
 label('Vano abierto 160 × 1.44 · murete 1.28 m', DOOR_W + (W - DOOR_W) / 2, MURETE_H + 0.1, D - 0.05);
 
-box(0.04, DOOR_H, DOOR_W, 0.015, 0, D - DOOR_W, M.white); // puerta abierta hacia adentro
+const obraDoor = box(0.04, DOOR_H, DOOR_W, 0.015, 0, D - DOOR_W, M.white); // puerta de obra (se reemplaza en acabados)
 label('Puerta 80 cm', DOOR_W / 2, 1.0, D + 0.05);
 
 // Lavadero de cemento
@@ -654,7 +674,11 @@ label('Luminaria lineal LED 60 cm · 4000K', W - 0.15, H - 0.28, D / 2 + 0.1);
 // Va en el eje del muro, donde termina el porcelanato del tope del murete.
 M.blackAl = new THREE.MeshStandardMaterial({color: 0x1d1d1d, roughness: 0.4, metalness: 0.5, envMap: envTex});
 envMats.push(M.blackAl);
+const winGroup = new THREE.Group(); acab.add(winGroup);
+winGroup.userData.action = 'window';
+let winSash, winTravel = 0;
 {
+  const prevT = target; target = winGroup;
   const x0 = DOOR_W, x1 = W, y0 = MURETE_H + E, y1 = H, zc = D + T / 2, pf = 0.045, dep = 0.07;
   const ww = x1 - x0, wh = y1 - y0;
   box(ww, pf, dep, x0, y0, zc - dep / 2, M.blackAl);                 // marco: abajo
@@ -662,21 +686,136 @@ envMats.push(M.blackAl);
   box(pf, wh, dep, x0, y0, zc - dep / 2, M.blackAl);                 // izquierda
   box(pf, wh, dep, x1 - pf, y0, zc - dep / 2, M.blackAl);            // derecha
   const sw = (ww - 2 * pf) / 2 + 0.03, sh = wh - 2 * pf, sp = 0.035;   // hojas con 3 cm de traslape
-  [[x0 + pf, -0.016], [x1 - pf - sw, 0.016]].forEach(([sx, dz]) => {
+  const sash = (sx, dz) => {
+    const gr = new THREE.Group(); winGroup.add(gr);
+    const prev = target; target = gr;
     const z = zc + dz;
-    box(sw - 2 * sp, sh - 2 * sp, 0.006, sx + sp, y0 + pf + sp, z - 0.003, M.glass, false);   // vidrio
+    box(sw - 2 * sp, sh - 2 * sp, 0.006, sx + sp, y0 + pf + sp, z - 0.003, M.glass, false);   // vidrio transparente
     box(sw, sp, 0.025, sx, y0 + pf, z - 0.0125, M.blackAl);
     box(sw, sp, 0.025, sx, y1 - pf - sp, z - 0.0125, M.blackAl);
     box(sp, sh, 0.025, sx, y0 + pf, z - 0.0125, M.blackAl);
     box(sp, sh, 0.025, sx + sw - sp, y0 + pf, z - 0.0125, M.blackAl);
-  });
-  box(0.015, 0.14, 0.02, x0 + pf + sw - 0.06, y0 + wh / 2 - 0.07, zc - 0.045, M.blackAl);  // jalador
-  label('Ventana corrediza · aluminio negro · 2 hojas', x0 + ww / 2, y1 - 0.2, D - 0.02);
+    target = prev; return gr;
+  };
+  sash(x0 + pf, -0.016);                                   // hoja fija del lado de la puerta
+  winSash = sash(x1 - pf - sw, 0.016);                     // hoja que corre
+  const prev = target; target = winSash;
+  box(0.015, 0.14, 0.02, x1 - pf - sw + 0.02, y0 + wh / 2 - 0.07, zc - 0.03, M.blackAl);  // jalador
+  target = prev;
+  winTravel = sw - 0.06;
+  label('Ventana corrediza · vidrio transparente', x0 + ww / 2, y1 - 0.2, D - 0.02);
+  target = prevT;
 }
 
 // Forro del alero: machihembrado tono madera
 box(ALERO, 0.012, D, 0, H - 0.092, 0, M.plank);
 label('Alero forrado en madera', ALERO / 2, H - 0.4, 0.5);
+// Panel LED redondo empotrado en el forro, 4000K (misma luz que la lineal del lavadero)
+const ledPanel = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.006, 32), M.lamp);
+ledPanel.position.set(ALERO / 2, H - 0.095, D / 2); acab.add(ledPanel);
+const ledTrim = new THREE.Mesh(new THREE.TorusGeometry(0.093, 0.006, 8, 40), M.white);
+ledTrim.rotation.x = Math.PI / 2; ledTrim.position.set(ALERO / 2, H - 0.095, D / 2); acab.add(ledTrim);
+label('Panel LED redondo empotrado · 4000K', ALERO / 2, H - 0.3, D / 2 - 0.35);
+
+// ===== Puerta serie 62: aluminio negro, vidrio empavonado con diseño, sobreluz transparente =====
+const DOOR_OPTIONS = [
+  {id: 'rama', name: 'Franjas y rama', note: 'Tu diseño'},
+  {id: 'lineas', name: 'Líneas horizontales', note: 'Combina con la ventana'},
+  {id: 'listones', name: 'Listones verticales', note: 'Repite el panel de madera'},
+  {id: 'franja', name: 'Franja lateral', note: 'Empavonado con una franja clara'},
+  {id: 'marco', name: 'Industrial', note: 'Dos travesaños negros'},
+  {id: 'total', name: 'Empavonado total', note: 'Máxima privacidad'},
+];
+function doorGlassTexture(id) {
+  const Wc = 256, Hc = 704;
+  const c = document.createElement('canvas'); c.width = Wc; c.height = Hc;
+  const g = c.getContext('2d');
+  const frost = 'rgba(238,241,243,0.93)', clear = 'rgba(214,230,236,0.16)';
+  g.fillStyle = frost; g.fillRect(0, 0, Wc, Hc);
+  const clearRect = (x, y, w, h) => { g.clearRect(x, y, w, h); g.fillStyle = clear; g.fillRect(x, y, w, h); };
+  if (id === 'rama') {
+    [[.17, 6], [.215, 4], [.235, 4], [.37, 5], [.43, 4], [.45, 4], [.58, 5], [.6, 3], [.665, 5], [.79, 5], [.81, 3], [.87, 5]]
+      .forEach(([f, h]) => clearRect(0, f * Hc, Wc, h));
+    // rama grabada: tallo curvo con hojas, en el lado de la manija
+    g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 2.4;
+    const pts = [];
+    for (let t = 0; t <= 1; t += 0.02) pts.push([Wc * (0.86 - 0.12 * t + 0.05 * Math.sin(t * 7)), Hc * (0.78 - 0.5 * t)]);
+    g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
+    pts.forEach(([x, y], i) => {
+      if (i % 3) return;
+      const side = (i / 3) % 2 ? 1 : -1;
+      g.save(); g.translate(x, y); g.rotate(side * 0.9 - 0.4);
+      g.fillStyle = 'rgba(255,255,255,.9)'; g.strokeStyle = 'rgba(160,168,174,.8)'; g.lineWidth = 1;
+      g.beginPath(); g.ellipse(side * 11, 0, 11, 4.5, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.restore();
+    });
+  } else if (id === 'lineas') {
+    for (let y = 0.1; y < 0.95; y += 0.085) clearRect(0, y * Hc, Wc, 4);
+  } else if (id === 'listones') {
+    for (let x = 22; x < Wc - 10; x += 20) clearRect(x, Hc * 0.06, 4, Hc * 0.88);
+  } else if (id === 'franja') {
+    clearRect(Wc * 0.72, 0, 34, Hc);
+  } else if (id === 'marco') {
+    g.fillStyle = '#1d1d1d'; g.fillRect(0, Hc * 0.33, Wc, 12); g.fillRect(0, Hc * 0.66, Wc, 12);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const doorTexCache = {};
+const getDoorTex = id => doorTexCache[id] || (doorTexCache[id] = doorGlassTexture(id));
+// El empavonado difunde la luz que lo atraviesa: un poco de brillo propio evita que se vea gris oscuro
+M.doorGlass = new THREE.MeshStandardMaterial({transparent: true, roughness: 0.35, side: THREE.DoubleSide, depthWrite: false,
+  emissive: 0xffffff, emissiveIntensity: 0.45});
+
+const doorFrame = new THREE.Group(); acab.add(doorFrame); doorFrame.userData.action = 'door';
+target = doorFrame;
+box(0.05, DOOR_H, T, 0, 0, D, M.blackAl);                      // jamba de bisagras
+box(0.05, DOOR_H, T, DOOR_W - 0.05, 0, D, M.blackAl);          // jamba de cerradura
+box(DOOR_W, 0.05, T, 0, DOOR_H - 0.05, D, M.blackAl);          // cabezal
+const tz = D + T / 2;                                          // sobreluz fija hasta el techo
+box(DOOR_W, 0.04, 0.05, 0, H - 0.04, tz - 0.025, M.blackAl);
+box(0.04, H - DOOR_H, 0.05, 0, DOOR_H, tz - 0.025, M.blackAl);
+box(0.04, H - DOOR_H, 0.05, DOOR_W - 0.04, DOOR_H, tz - 0.025, M.blackAl);
+box(DOOR_W - 0.08, H - DOOR_H - 0.04, 0.006, 0.04, DOOR_H, tz - 0.003, M.glass, false);
+label('Sobreluz fija transparente', DOOR_W / 2, H - 0.25, D);
+
+const leafPivot = new THREE.Group();                           // la hoja gira en la jamba de bisagras
+leafPivot.position.set(0.05, 0, D + 0.03); acab.add(leafPivot); leafPivot.userData.action = 'door';
+target = leafPivot;
+{
+  const LW = DOOR_W - 0.105, LH = DOOR_H - 0.06, y0 = 0.01, st = 0.07, dp = 0.045;
+  box(st, LH, dp, 0, y0, -dp / 2, M.blackAl);
+  box(st, LH, dp, LW - st, y0, -dp / 2, M.blackAl);
+  box(LW, 0.10, dp, 0, y0, -dp / 2, M.blackAl);
+  box(LW, st, dp, 0, y0 + LH - st, -dp / 2, M.blackAl);
+  box(LW - 2 * st, LH - 0.10 - st, 0.006, st, y0 + 0.10, -0.003, M.doorGlass, false);
+  for (const s of [1, -1]) {                                    // manija a ambos lados
+    box(0.13, 0.018, 0.02, LW - 0.19, 1.02, s > 0 ? dp / 2 + 0.025 : -dp / 2 - 0.045, M.metal);
+    box(0.04, 0.06, 0.012, LW - 0.075, 0.995, s > 0 ? dp / 2 : -dp / 2 - 0.012, M.metal);
+  }
+}
+label('Puerta serie 62 · vidrio empavonado', DOOR_W / 2, 1.5, D + 0.1);
+
+// ===== Tendedero retráctil plegable en la pared 1 =====
+const rack = new THREE.Group(); rack.position.set(0, 2.0, 0.025); acab.add(rack); rack.userData.action = 'rack';
+const rackArm = new THREE.Group(); rack.add(rackArm);
+const RX1 = 0.55, RX2 = 1.75, RL = 0.62;
+target = rack;
+for (const xa of [RX1, RX2]) box(0.045, 0.42, 0.02, xa - 0.0225, -0.40, -0.025, M.blackAl);   // placas en la pared
+target = rackArm;
+for (const xa of [RX1, RX2]) {
+  box(0.035, 0.035, RL, xa - 0.0175, -0.0175, 0, M.blackAl);                                 // brazo
+  const br = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, Math.hypot(0.34, 0.32), 10), M.blackAl);
+  br.rotation.x = Math.atan2(0.32, 0.34); br.position.set(xa, -0.17, 0.16); rackArm.add(br);    // tirante
+}
+M.line = new THREE.MeshStandardMaterial({color: 0xcfcfcf, roughness: 0.4, metalness: 0.3});
+for (let k = 0; k < 6; k++) {
+  const ln = new THREE.Mesh(new THREE.CylinderGeometry(0.0018, 0.0018, RX2 - RX1, 6), M.line);
+  ln.rotation.z = Math.PI / 2; ln.position.set((RX1 + RX2) / 2, 0.02, 0.10 + k * 0.1); rackArm.add(ln);
+}
+label('Tendedero retráctil · 6 cuerdas', (RX1 + RX2) / 2, 0.12, 0.35);
+target = acab;
 
 // Techo: policarbonato alveolar blanco con aluminio tono madera.
 // Mitad del fondo corrediza (se desliza hacia la cocina por encima de la fija).
@@ -885,7 +1024,7 @@ FLOOR_OPTIONS.forEach(o => {
 
 function setView(pos, tgt) { camera.position.set(...pos); orbit.target.set(...tgt); orbit.update(); }
 const viewOverview = () => setView([W / 2 + 0.5, 4.9, -1.9], [W / 2 + 0.1, 0.6, D / 2 + 0.2]);
-const viewDoor = () => setView([0.40, 1.60, D + 0.9], [1.5, 1.4, 0.4]);
+const viewDoor = () => setView([0.95, 1.75, D + 1.0], [1.45, 1.2, 0.4]);   // desde la cocina, mirando por la ventana
 const viewTop = () => setView([W / 2, 7, D / 2 + 0.01], [W / 2, 0, D / 2]);
 
 function setMode(m) {
@@ -955,6 +1094,9 @@ function applyLighting() {
   M.tileGloss.envMapIntensity = M.lavGloss.envMapIntensity = isDay ? 0.4 : (lightsOn ? 0.07 : 0.02);
   sun.color.set(isDay ? 0xffffff : 0x9fb4dd);
   ceilBulb.visible = lightsOn;
+  ceilBulb.color.set(acabOn ? 0xfff3e2 : 0xffe2b0);   // con acabados: panel LED 4000K
+  ceilLamp.visible = !acabOn;
+  obraDoor.visible = !acabOn;
   // Con acabados, la luminaria lineal reemplaza al foco de obra de la pared 2 (usa el mismo punto de luz)
   bulb.visible = lightsOn && !acabOn;
   lamp.visible = !acabOn;
@@ -973,10 +1115,7 @@ $('tAcab').onclick = () => {
   $('tRoof').classList.toggle('dis', !acabOn);
   refreshLabels(); applyLighting();
 };
-$('tRoof').onclick = () => {
-  if (!acabOn) return;
-  roofOpen = !roofOpen; toggleRow('tRoof', roofOpen); applyLighting();
-};
+$('tRoof').onclick = () => act('roof');
 $('bDayOn').onclick = () => { isDay = true; applyLighting(); };
 $('bNightOn').onclick = () => { isDay = false; applyLighting(); };
 $('tLights').onclick = () => { lightsOn = !lightsOn; applyLighting(); };
@@ -988,6 +1127,83 @@ $('tQuality').onclick = () => {
   scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
 };
 
+// ===== Diseño de la puerta =====
+let doorId = 'rama';
+function setDoorDesign(id) {
+  doorId = id;
+  M.doorGlass.map = M.doorGlass.emissiveMap = getDoorTex(id); M.doorGlass.needsUpdate = true;
+  document.querySelectorAll('#doorList .tile').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  $('vDoorD').textContent = DOOR_OPTIONS.find(o => o.id === id).name;
+  save();
+}
+DOOR_OPTIONS.forEach(o => {
+  const b = document.createElement('button');
+  b.className = 'tile'; b.dataset.id = o.id;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 92;
+  b.append(cv);
+  const txt = document.createElement('div');
+  txt.innerHTML = `<b>${o.name}</b><span>${o.note}</span>`;
+  b.append(txt);
+  b.onclick = () => setDoorDesign(o.id);
+  $('doorList').append(b);
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#a9b4ba'; ctx.fillRect(0, 0, 92, 92);           // fondo para que se note el empavonado
+  ctx.fillStyle = '#1d1d1d'; ctx.fillRect(28, 2, 36, 88);           // marco negro
+  ctx.drawImage(getDoorTex(o.id).image, 32, 6, 28, 80);
+});
+
+// ===== Abrir y cerrar: puerta, ventana, tendedero y techo =====
+let doorOpen = false, winOpen = false, rackOpen = true;
+function refreshInt() {
+  toggleRow('tDoor', doorOpen); toggleRow('tWin', winOpen); toggleRow('tRack', rackOpen); toggleRow('tRoof', roofOpen);
+  const open = [doorOpen && 'puerta', winOpen && 'ventana', roofOpen && 'techo'].filter(Boolean);
+  $('vInt').textContent = open.length ? 'Abierto: ' + open.join(', ') : 'Todo cerrado';
+}
+function act(what) {
+  if (!acabOn) return;
+  if (what === 'door') doorOpen = !doorOpen;
+  if (what === 'window') winOpen = !winOpen;
+  if (what === 'rack') rackOpen = !rackOpen;
+  if (what === 'roof') { roofOpen = !roofOpen; applyLighting(); }
+  refreshInt(); save();
+}
+$('tDoor').onclick = () => act('door');
+$('tWin').onclick = () => act('window');
+$('tRack').onclick = () => act('rack');
+
+// Tocar objetos en el 3D (un toque sin arrastrar)
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+function actionAt(nx, ny) {
+  ndc.set(nx, ny); ray.setFromCamera(ndc, camera);
+  // el vidrio transparente no ataja el toque: se toca lo que se ve detrás (la ventana se abre por su marco)
+  const hit = ray.intersectObjects(scene.children, true)
+    .find(h => h.object.isMesh && h.object.material !== M.glass && h.object.material !== M.poly && shown(h.object));
+  for (let o = hit && hit.object; o; o = o.parent) if (o.userData.action) return o.userData.action;
+  return null;
+}
+let downAt = null;
+renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  const a = actionAt(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  if (a) act(a);
+});
+document.addEventListener('mousedown', () => {          // en modo Recorrer se usa el punto del centro
+  if (!walk.isLocked) return;
+  const a = actionAt(0, 0); if (a) act(a);
+});
+if (!isTouch) {                                         // manito al pasar sobre algo que se abre
+  let pending = false;
+  renderer.domElement.addEventListener('pointermove', e => {
+    if (pending) return; pending = true;
+    requestAnimationFrame(() => {
+      pending = false;
+      renderer.domElement.style.cursor = actionAt(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1) ? 'pointer' : '';
+    });
+  });
+}
+
 // Guardar las elecciones en el navegador (se recuperan al recargar)
 const SAVE_KEY = 'casa-gonzales-lavanderia';
 let ready = false;   // no guardar mientras se están cargando las elecciones
@@ -995,7 +1211,7 @@ function save() {
   if (!ready) return;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({acabOn, roofOpen, roofOpt, isDay, lightsOn, glossOn,
-      showLabels, high, tileId, lavId, floorId}));
+      showLabels, high, tileId, lavId, floorId, doorId, doorOpen, winOpen, rackOpen}));
   } catch {}
 }
 // Guardar después de cualquier toque en el menú
@@ -1007,6 +1223,7 @@ function blocked(x, z) {
   if (x < r || x > W - r || z < r) return true;
   if (z > D + 1.4) return true;
   if (z > D - r && z < D + T + r && x > DOOR_W - r) return true;
+  if (acabOn && !doorOpen && z > D - r && z < D + T + r) return true;   // puerta cerrada
   if (x > W - LAV_D - r && z < 1.10 + r) return true;
   return false;
 }
@@ -1015,7 +1232,11 @@ const clock = new THREE.Clock();
 function tick() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const goal = roofOpen ? D / 2 - 0.04 : 0;
-  for (const s of [slideA, slideB]) s.position.z += (goal - s.position.z) * Math.min(1, dt * 3);
+  const k = Math.min(1, dt * 3.5);
+  for (const s of [slideA, slideB]) s.position.z += (goal - s.position.z) * k;
+  leafPivot.rotation.y += ((doorOpen ? Math.PI / 2 : 0) - leafPivot.rotation.y) * k;   // puerta abre hacia el patio
+  winSash.position.x += ((winOpen ? -winTravel : 0) - winSash.position.x) * k;      // hoja corre sobre la fija
+  rackArm.rotation.x += ((rackOpen ? 0 : Math.PI / 2) - rackArm.rotation.x) * k;    // brazos se pliegan contra la pared
   if (walk.isLocked) {
     const speed = 1.4 * dt;
     const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
@@ -1064,6 +1285,12 @@ setTile(valid(TILE_OPTIONS, saved.tileId, 'perla'));
 setLav(saved.lavId === 'same' ? 'same' : valid(TILE_OPTIONS, saved.lavId, 'ppy'));
 applyGloss();
 setFloor(valid(FLOOR_OPTIONS, saved.floorId, 'mollendo'));
+setDoorDesign(valid(DOOR_OPTIONS, saved.doorId, 'rama'));
+doorOpen = !!saved.doorOpen; winOpen = !!saved.winOpen; rackOpen = saved.rackOpen ?? true;
+leafPivot.rotation.y = doorOpen ? Math.PI / 2 : 0;
+winSash.position.x = winOpen ? -winTravel : 0;
+rackArm.rotation.x = rackOpen ? 0 : Math.PI / 2;
+refreshInt();
 applyLighting();
 refreshLabels();
 ready = true;
