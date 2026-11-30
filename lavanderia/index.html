@@ -29,6 +29,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(0,0,0,.55);display:none;z-index:5}
 .lbl{background:rgba(255,255,255,.93);padding:2px 7px;border-radius:5px;font-size:12px;color:#222;border:1px solid #cfcfcf;white-space:nowrap;pointer-events:none}
 .lbl.acab{border-color:#b08a5e}
+.lbl.wall{font-size:14px;font-weight:600;background:#24221f;color:#fff;border-color:#24221f;padding:3px 10px;border-radius:999px}
 </style>
 </head>
 <body>
@@ -211,9 +212,9 @@ function cyl(r, len, axis, cx, cy, cz, mat) {
 }
 
 const labels = [];
-function label(text, x, y, z) {
+function label(text, x, y, z, cls = '') {
   const div = document.createElement('div');
-  div.className = 'lbl' + (layer === 'acab' ? ' acab' : ''); div.textContent = text;
+  div.className = 'lbl' + (layer === 'acab' ? ' acab' : '') + (cls ? ' ' + cls : ''); div.textContent = text;
   const o = new CSS2DObject(div);
   o.position.set(x, y, z);
   o.userData.layer = layer;
@@ -245,6 +246,12 @@ box(T, UP_H - H, D + 2 * T, ALERO - T, H, -T, M.white);
 box(ALERO, UP_H - H, T, -T, H, D, M.white);
 box(ALERO, UP_H - H, T, -T, H, -T, M.white);
 label('Cuarto de arriba', ALERO / 2, 3.3, D / 2);
+
+// Numeración de paredes (sentido horario desde el fondo)
+label('Pared 1 · fondo', W / 2, 2.2, 0.03, 'wall');
+label('Pared 2 · derecha', W - 0.03, 2.0, 1.75, 'wall');
+label('Pared 3 · frente', 1.6, 0.7, D - 0.05, 'wall');
+label('Pared 4 · izquierda', 0.03, 1.6, 1.0, 'wall');
 
 box(0.40, H, 0.05, 0, 0, 0, M.white);                 // murito 40 × 5
 label('Murito 40 × 5 cm', 0.20, 1.9, 0.05);
