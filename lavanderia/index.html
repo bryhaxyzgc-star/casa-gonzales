@@ -49,6 +49,7 @@ import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.j
 // Medidas en metros. x: izquierda -> derecha, z: fondo (0) -> frente/cocina (D), y: altura
 const W = 2.40, D = 2.10, H = 2.72, T = 0.15;     // H = techo de la cocina / alero
 const WALL_H = 3.30;                              // paredes del patio suben hasta el techo nuevo
+const UP_H = 3.70;                                // muro del cuarto de arriba (se corta aquí para no tapar la vista)
 const ROOF_FRONT = 3.25, ROOF_BACK = 3.15;        // techo de policarbonato con caída hacia el fondo
 const DOOR_W = 0.80, DOOR_H = 2.10, MURETE_H = 1.28;
 const ALERO = 0.60;
@@ -99,6 +100,7 @@ const M = {
   wood:   new THREE.MeshStandardMaterial({color: 0x9b6a42, roughness: 0.55, metalness: 0.1}),
   poly:   new THREE.MeshStandardMaterial({color: 0xf8f8f6, transparent: true, opacity: 0.72, roughness: 0.4, side: THREE.DoubleSide, depthWrite: false}),
   pvc:    new THREE.MeshStandardMaterial({color: 0xeeeeec, roughness: 0.5}),
+  glass:  new THREE.MeshStandardMaterial({color: 0xbcd8e6, transparent: true, opacity: 0.3, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false}),
 };
 
 // Capas: Obra (siempre visible) y Acabados (se prende/apaga)
@@ -140,24 +142,28 @@ label('Sumidero', W / 2, 0.12, D / 2);
 
 // Paredes del patio (suben hasta 3.30)
 box(W + 2 * T, WALL_H, T, -T, 0, -T, M.white);        // fondo
-box(T, WALL_H, D, -T, 0, 0, M.white);                 // izquierda
+box(T, H, D, -T, 0, 0, M.white);                      // izquierda (hasta el alero)
 box(T, WALL_H, D, W, 0, 0, M.white);                  // derecha
-box(T, WALL_H, T, -T, 0, D, M.white);                 // esquina frente izq.
+box(T, H, T, -T, 0, D, M.white);                      // esquina frente izq.
 box(T, WALL_H, T, W, 0, D, M.white);                  // esquina frente der.
 box(W - DOOR_W, MURETE_H, T, DOOR_W, 0, D, M.white);  // murete 1.28
 // Techo de la cocina a 2.72: el vano sube libre hasta aquí, sin dintel
 box(W + 2 * T, 0.12, 1.6, -T, H, D, M.white);
-// Muro sobre la losa de la cocina hasta el techo nuevo
-box(W + 2 * T, WALL_H - H - 0.12, T, -T, H + 0.12, D, M.white);
 label('Hacia la cocina', W / 2, 1.9, D + 0.9);
 
+// Cuarto de arriba: el alero es su losa, y desde su borde sube el muro del cuarto
+box(T, UP_H - H, D + 2 * T, ALERO - T, H, -T, M.white);       // muro hacia el patio
+box(ALERO, UP_H - H, T, -T, H, D, M.white);                   // muro frontal del cuarto
+box(ALERO, UP_H - WALL_H, T, -T, WALL_H, -T, M.white);        // muro de fondo del cuarto (sobre la pared del patio)
+label('Cuarto de arriba', ALERO / 2, 3.3, D / 2);
+
 // Murito 40 x 5 en la esquina fondo-izquierda
-box(0.40, WALL_H, 0.05, 0, 0, 0, M.white);
+box(0.40, H, 0.05, 0, 0, 0, M.white);
 label('Murito 40 × 5 cm', 0.20, 1.9, 0.05);
 
 // Alero 60 cm sobre la pared izquierda, con luminaria al centro
 box(ALERO, 0.08, D, 0, H - 0.08, 0, M.white);
-label('Alero 60 cm', ALERO / 2, H - 0.25, D / 2 + 0.45);
+label('Alero 60 cm (losa del cuarto)', ALERO / 2, H - 0.25, D / 2 + 0.45);
 const ceilLamp = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.03, 24), M.lamp);
 ceilLamp.position.set(ALERO / 2, H - 0.11, D / 2);
 scene.add(ceilLamp);
@@ -232,28 +238,43 @@ roof.rotation.x = -Math.atan2(ROOF_FRONT - ROOF_BACK, D);
 acab.add(roof);
 const slide = new THREE.Group();
 roof.add(slide);
-const ribs = [0, 0.60, 1.20, 1.80, W - 0.05];
+// El techo cubre desde el muro del cuarto de arriba (x = ALERO) hasta la pared derecha
+const RX = ALERO, RW = W - ALERO;
+const ribs = [0, 0.60, 1.20, RW - 0.05].map(v => RX + v);
 
 target = roof;
-box(W, 0.008, D / 2, 0, 0, D / 2, M.poly, false);                         // plancha fija
+box(RW, 0.008, D / 2, RX, 0, D / 2, M.poly, false);                       // plancha fija
 ribs.forEach(x => box(0.05, 0.05, D / 2, x, -0.05, D / 2, M.wood));        // perfiles
-box(W, 0.05, 0.05, 0, -0.05, D / 2, M.wood);
-box(W, 0.05, 0.05, 0, -0.05, D - 0.05, M.wood);
-box(0.03, 0.03, D, 0, 0, 0, M.wood);                                       // rieles laterales
+box(RW, 0.05, 0.05, RX, -0.05, D / 2, M.wood);
+box(RW, 0.05, 0.05, RX, -0.05, D - 0.05, M.wood);
+box(0.03, 0.03, D, RX, 0, 0, M.wood);                                      // rieles laterales
 box(0.03, 0.03, D, W - 0.03, 0, 0, M.wood);
-label('Techo fijo · policarbonato blanco', W / 2, -0.2, D * 0.75);
+label('Techo fijo · policarbonato blanco', RX + RW / 2, -0.2, D * 0.75);
 
 target = slide;
-box(W, 0.008, D / 2 + 0.02, 0, 0.07, 0, M.poly, false);                    // plancha corrediza
+box(RW, 0.008, D / 2 + 0.02, RX, 0.07, 0, M.poly, false);                  // plancha corrediza
 ribs.forEach(x => box(0.05, 0.04, D / 2 + 0.02, x, 0.03, 0, M.wood));
-box(W, 0.04, 0.05, 0, 0.03, 0, M.wood);
-box(W, 0.04, 0.05, 0, 0.03, D / 2 - 0.03, M.wood);
-label('Techo corredizo', W / 2, -0.2, D / 4);
+box(RW, 0.04, 0.05, RX, 0.03, 0, M.wood);
+box(RW, 0.04, 0.05, RX, 0.03, D / 2 - 0.03, M.wood);
+label('Techo corredizo', RX + RW / 2, -0.2, D / 4);
+
+// Ventanas horizontales sobre la losa de la cocina: sostienen el techo y ventilan el humo
+target = acab;
+const vy = H + 0.12, vh = ROOF_FRONT - vy, vz = D + T / 2;
+const nV = 3, vw = RW / nV;
+for (let i = 0; i < nV; i++) {
+  const x0 = RX + i * vw;
+  box(vw - 0.04, vh - 0.06, 0.008, x0 + 0.02, vy + 0.03, vz - 0.004, M.glass, false);
+  box(vw, 0.04, 0.06, x0, vy, vz - 0.03, M.wood);
+  box(vw, 0.04, 0.06, x0, vy + vh - 0.04, vz - 0.03, M.wood);
+  box(0.04, vh, 0.06, x0, vy, vz - 0.03, M.wood);
+}
+box(0.04, vh, 0.06, W - 0.04, vy, vz - 0.03, M.wood);
+label('Ventanas proyectantes · para el humo de la cocina', RX + RW / 2, vy - 0.1, D - 0.1);
 
 // Canaleta en el fondo y bajante en la esquina sobre el lavadero
-target = acab;
-box(W, 0.10, 0.12, 0, ROOF_BACK - 0.12, 0, M.wood);
-label('Canaleta', W / 2, ROOF_BACK - 0.25, 0.08);
+box(RW, 0.10, 0.12, RX, ROOF_BACK - 0.12, 0, M.wood);
+label('Canaleta', RX + RW / 2, ROOF_BACK - 0.25, 0.08);
 const pipeH = ROOF_BACK - 0.12;
 const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, pipeH, 20), M.pvc);
 pipe.position.set(W - 0.06, pipeH / 2, 0.07);
