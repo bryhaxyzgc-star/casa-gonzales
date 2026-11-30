@@ -74,7 +74,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
 <div id="help"></div>
 
 <script type="importmap">
-{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+{"imports":{"three":"../lib/three/three.module.js","three/addons/":"../lib/three/addons/"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -100,7 +100,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;   // respuesta de luz tipo cámara fotográfica
-renderer.toneMappingExposure = 1.1;
+renderer.toneMappingExposure = 0.9;
 document.body.appendChild(renderer.domElement);
 
 const labelRenderer = new CSS2DRenderer();
@@ -570,13 +570,13 @@ $('bRoofB').onclick = () => setRoofOpt('B');
 function applyLighting() {
   const covered = acabOn && !roofOpen;
   scene.background.set(isDay ? 0xcfe2f0 : 0x0e1626);
-  hemi.intensity = (isDay ? 1.0 : 0.1) * (covered ? 0.85 : 1);
+  hemi.intensity = (isDay ? 0.55 : 0.1) * (covered ? 0.85 : 1);
   hemi.color.set(isDay ? 0xffffff : 0x8fa3c7);
-  sun.intensity = (isDay ? 2.2 : 0.15) * (covered ? 0.5 : 1);
+  sun.intensity = (isDay ? 3.0 : 0.15) * (covered ? 0.6 : 1);
   // Reflejos y luz rebotada: fuertes de día, casi nulos de noche (solo lo que dan las luminarias)
-  const amb = isDay ? (covered ? 0.45 : 0.55) : (lightsOn ? 0.06 : 0.015);
+  const amb = isDay ? (covered ? 0.22 : 0.28) : (lightsOn ? 0.05 : 0.015);
   envMats.forEach(m => { m.envMapIntensity = amb; });
-  M.tileGloss.envMapIntensity = isDay ? 0.55 : (lightsOn ? 0.08 : 0.02);
+  M.tileGloss.envMapIntensity = isDay ? 0.4 : (lightsOn ? 0.07 : 0.02);
   sun.color.set(isDay ? 0xffffff : 0x9fb4dd);
   bulb.visible = ceilBulb.visible = lightsOn;
   M.lamp.emissiveIntensity = lightsOn ? (isDay ? 0.8 : 1.6) : 0;
