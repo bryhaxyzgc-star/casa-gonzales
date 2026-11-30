@@ -83,7 +83,8 @@ import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.j
 
 // Medidas en metros. x: izquierda -> derecha, z: fondo (0) -> frente/cocina (D), y: altura
 const W = 2.40, D = 2.10, H = 2.72, T = 0.15;     // H = altura de las paredes del patio, alero y techo de la cocina
-const UP_H = 3.70;                                // muro del cuarto de arriba (cortado para no tapar la vista)
+const RIGHT_H = 3.25;                             // muro derecho de cemento (existente)
+const UP_H = 3.70;                               // muro del cuarto de arriba (cortado para no tapar la vista)
 const ROOF_BACK = H, ROOF_FRONT = H + 0.12;       // techo sobre la pared del fondo y la losa de la cocina (caída al fondo)
 const DOOR_W = 0.80, DOOR_H = 2.10, MURETE_H = 1.28;
 const ALERO = 0.60;
@@ -232,7 +233,7 @@ label('Sumidero', W / 2, 0.12, D / 2);
 // Paredes del patio: todas llegan a la altura del alero (2.72)
 box(W + 2 * T, H, T, -T, 0, -T, M.white);             // fondo
 box(T, H, D, -T, 0, 0, M.white);                      // izquierda
-box(T, H, D, W, 0, 0, M.white);                       // derecha
+box(T, RIGHT_H, D + T, W, 0, -T, M.white);            // derecha: muro de cemento existente a 3.25
 box(T, H, T, -T, 0, D, M.white);                      // esquina frente izq.
 box(T, H, T, W, 0, D, M.white);                       // esquina frente der.
 box(W - DOOR_W, MURETE_H, T, DOOR_W, 0, D, M.white);  // murete 1.28
@@ -371,13 +372,6 @@ for (let i = 0; i < nV; i++) {
 }
 box(0.04, bh, 0.06, W - 0.04, H, bz - 0.03, M.wood);
 label('Ventanitas proyectantes · ventilan el humo', RX + RW / 2, H - 0.12, 0.12);
-// Pared derecha sube en caída para cerrar el costado
-const gable = new THREE.Shape();
-gable.moveTo(0, H); gable.lineTo(D + T, H); gable.lineTo(D + T, B_FRONT); gable.lineTo(-T, B_BACK); gable.lineTo(-T, H); gable.closePath();
-const gMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(gable, {depth: T, bevelEnabled: false}), M.white);
-gMesh.rotation.y = -Math.PI / 2; gMesh.position.x = W + T;
-gMesh.castShadow = gMesh.receiveShadow = true;
-roofB.add(gMesh);
 // Canaleta al frente y bajante en la esquina frente-derecha hasta un sumidero nuevo
 box(RW, 0.10, 0.12, RX, B_FRONT - 0.17, D - 0.12, M.wood);
 label('Canaleta al frente', RX + RW / 2, B_FRONT - 0.3, D - 0.1);
