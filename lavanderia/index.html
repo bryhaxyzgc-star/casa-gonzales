@@ -8,15 +8,26 @@
 :root{--ink:#24221f;--muted:#7a756c;--line:#e6e1d8;--panel:rgba(255,255,255,.96);--accent:#8a5a32}
 html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#dfe8ef;color:var(--ink)}
 #menuBtn{position:absolute;top:14px;left:14px;z-index:20;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:20px;cursor:pointer;color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.08)}
-#menu{position:absolute;top:14px;left:14px;bottom:14px;width:270px;z-index:15;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 28px rgba(0,0,0,.12);overflow-y:auto;transition:transform .25s ease,opacity .25s ease;padding:66px 16px 16px;box-sizing:border-box}
+#menu{position:absolute;top:14px;left:14px;bottom:14px;width:290px;z-index:25;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 32px rgba(0,0,0,.14);display:flex;flex-direction:column;transition:transform .25s ease,opacity .25s ease;box-sizing:border-box;overflow:hidden}
 #menu.closed{transform:translateX(-110%);opacity:0;pointer-events:none}
-#menu h1{font-size:17px;font-weight:600;margin:0 0 2px}
-#menu .sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+#menu header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+#menu h1{font-size:17px;font-weight:600;margin:0 0 3px}
+#menu .sub{font-size:12px;color:var(--muted)}
 #menu .sub a{color:var(--accent)}
-#menu section{border-top:1px solid var(--line);padding:12px 0 6px}
-#menu h2{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:600}
+#menuClose{border:0;background:#f1eee8;width:32px;height:32px;border-radius:10px;font-size:18px;cursor:pointer;color:var(--ink);flex:0 0 32px}
+#menu .body{overflow-y:auto;padding:4px 12px 14px;flex:1}
+#menu .group{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:14px 4px 6px}
+#menu details{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff}
+#menu summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;font-size:14px;font-weight:600;user-select:none}
+#menu summary::-webkit-details-marker{display:none}
+#menu summary .ico{width:26px;height:26px;border-radius:8px;background:#f4efe7;display:grid;place-items:center;font-size:14px;flex:0 0 26px}
+#menu summary .val{margin-left:auto;font-size:12px;font-weight:400;color:var(--muted);max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu summary::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);margin:-3px 2px 0 4px;transition:transform .2s}
+#menu details[open] summary::after{transform:rotate(-135deg);margin-top:3px}
+#menu .pane{padding:2px 12px 10px;border-top:1px solid #f1ede6}
+#menu .hint{font-size:11.5px;color:var(--muted);line-height:1.45;margin:6px 0 4px}
 .row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;font-size:14px;cursor:pointer;user-select:none}
-.row.dis{opacity:.4;cursor:default}
+.row.dis{opacity:.45;cursor:default}
 .row small{color:var(--muted);font-size:11px;margin-left:6px}
 .sw{position:relative;width:38px;height:22px;flex:0 0 38px;border-radius:11px;background:#d4cfc6;transition:background .2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
@@ -25,6 +36,18 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 6px}
 .seg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 6px;font-size:13px;cursor:pointer;color:var(--ink)}
 .seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tiles{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}
+.tile{display:flex;align-items:center;gap:10px;padding:6px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:#fff;text-align:left}
+.tile canvas{width:46px;height:46px;border-radius:7px;flex:0 0 46px;border:1px solid #e3ded5}
+.tile b{display:block;font-size:13px;font-weight:600}
+.tile span{font-size:11.5px;color:var(--muted)}
+.tile.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(138,90,50,.18)}
+#loader{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#e9eef2;transition:opacity .4s ease;font-size:14px;color:#55514a}
+#loader.hide{opacity:0;pointer-events:none}
+#loader.soft{background:rgba(233,238,242,.55)}
+#loader .spin{width:38px;height:38px;border-radius:50%;border:3px solid #d6d0c6;border-top-color:var(--accent);animation:spin .9s linear infinite}
+#loader.err .spin{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
 #help{position:absolute;bottom:14px;right:14px;background:var(--panel);padding:8px 12px;border-radius:10px;font-size:12px;color:#444;max-width:calc(100% - 60px);z-index:5;border:1px solid var(--line)}
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(0,0,0,.55);display:none;z-index:5}
 .lbl{background:rgba(255,255,255,.93);padding:2px 7px;border-radius:5px;font-size:12px;color:#222;border:1px solid #cfcfcf;white-space:nowrap;pointer-events:none}
@@ -33,42 +56,83 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
 </style>
 </head>
 <body>
+<div id="loader"><div class="spin"></div><div id="loaderText">Cargando el 3D…</div></div>
+<script>
+  // Si algo falla al cargar, avisar en vez de dejar la pantalla congelada
+  addEventListener('error', e => {
+    const l = document.getElementById('loader');
+    l.classList.remove('hide', 'soft'); l.classList.add('err');
+    document.getElementById('loaderText').textContent = 'No se pudo cargar el 3D. Recarga la página.';
+  });
+</script>
 <button id="menuBtn" aria-label="Menú">☰</button>
 <aside id="menu">
-  <h1>Patio de lavandería</h1>
-  <div class="sub">240 × 210 cm · <a href="../">volver a la casa</a></div>
+  <header>
+    <div>
+      <h1>Patio de lavandería</h1>
+      <div class="sub">240 × 210 cm · <a href="../">volver a la casa</a></div>
+    </div>
+    <button id="menuClose" aria-label="Cerrar menú">×</button>
+  </header>
+  <div class="body">
 
-  <section>
-    <h2>Capas</h2>
-    <div class="row dis"><span>Obra <small>siempre visible</small></span><span class="sw" style="background:#bdb6aa"></span></div>
-    <div class="row on" id="tAcab"><span>Acabados</span><span class="sw"></span></div>
-    <div class="row dis" id="tEquip"><span>Equipamiento <small>pronto</small></span><span class="sw"></span></div>
-  </section>
+    <div class="group">Diseño</div>
 
-  <section>
-    <h2>Techo</h2>
-    <div class="seg"><button id="bRoofA" class="on">A · Plano 2.72</button><button id="bRoofB">B · En caída</button></div>
-    <div class="row" id="tRoof"><span>Abrir techo corredizo</span><span class="sw"></span></div>
-  </section>
+    <details open>
+      <summary><span class="ico">◧</span>Capas<span class="val" id="vCapas">Obra + acabados</span></summary>
+      <div class="pane">
+        <div class="row dis on"><span>Obra <small>siempre visible</small></span><span class="sw"></span></div>
+        <div class="row on" id="tAcab"><span>Acabados</span><span class="sw"></span></div>
+        <div class="row dis" id="tEquip"><span>Equipamiento <small>pronto</small></span><span class="sw"></span></div>
+      </div>
+    </details>
 
-  <section>
-    <h2>Iluminación</h2>
-    <div class="seg"><button id="bDayOn" class="on">Día</button><button id="bNightOn">Noche</button></div>
-    <div class="row on" id="tLights"><span>Luminarias prendidas</span><span class="sw"></span></div>
-  </section>
+    <details>
+      <summary><span class="ico">⌂</span>Techo<span class="val" id="vTecho">A · Plano</span></summary>
+      <div class="pane">
+        <div class="seg"><button id="bRoofA" class="on">A · Plano 2.72</button><button id="bRoofB">B · En caída</button></div>
+        <div class="row" id="tRoof"><span>Abrir techo corredizo</span><span class="sw"></span></div>
+        <div class="hint">Policarbonato blanco con aluminio tono madera. La mitad del fondo es corrediza.</div>
+      </div>
+    </details>
 
-  <section>
-    <h2>Cámara</h2>
-    <div class="seg"><button id="bOrbit" class="on">Órbita</button><button id="bWalk">Recorrer</button></div>
-    <div class="seg"><button id="vDoor">Desde la puerta</button><button id="vTop">Desde arriba</button></div>
-    <div class="seg"><button id="vAll" style="grid-column:span 2">Vista general</button></div>
-  </section>
+    <details open>
+      <summary><span class="ico">▦</span>Porcelanato<span class="val" id="vTile"></span></summary>
+      <div class="pane">
+        <div class="tiles" id="tileList"></div>
+        <div class="hint">60 × 60. Brillante en la pared 2, junto al lavadero y en el lavadero (hasta 1.80). Mate en el resto (hasta 1.28).</div>
+      </div>
+    </details>
 
-  <section>
-    <h2>Opciones</h2>
-    <div class="row" id="tLabels"><span>Etiquetas</span><span class="sw"></span></div>
-    <div class="row on" id="tQuality"><span>Calidad alta <small>sombras</small></span><span class="sw"></span></div>
-  </section>
+    <div class="group">Visualización</div>
+
+    <details open>
+      <summary><span class="ico">◐</span>Iluminación<span class="val" id="vLuz">Día</span></summary>
+      <div class="pane">
+        <div class="seg"><button id="bDayOn" class="on">Día</button><button id="bNightOn">Noche</button></div>
+        <div class="row on" id="tLights"><span>Luminarias prendidas</span><span class="sw"></span></div>
+      </div>
+    </details>
+
+    <details open>
+      <summary><span class="ico">◎</span>Cámara<span class="val" id="vCam">Órbita</span></summary>
+      <div class="pane">
+        <div class="seg"><button id="bOrbit" class="on">Órbita</button><button id="bWalk">Recorrer</button></div>
+        <div class="seg"><button id="vDoor">Desde la puerta</button><button id="vTop">Desde arriba</button></div>
+        <div class="seg"><button id="vAll" style="grid-column:span 2">Vista general</button></div>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="ico">⚙</span>Ajustes</summary>
+      <div class="pane">
+        <div class="row" id="tLabels"><span>Etiquetas</span><span class="sw"></span></div>
+        <div class="row on" id="tQuality"><span>Calidad alta <small>sombras</small></span><span class="sw"></span></div>
+        <div class="hint">Si el iPad o la laptop se ponen lentos, apaga la calidad alta.</div>
+      </div>
+    </details>
+
+  </div>
 </aside>
 <div id="cross"></div>
 <div id="help"></div>
@@ -162,25 +226,48 @@ function woodTexture(planks) {
   return t;
 }
 
-// Porcelanato 60×60 marmolizado gris perla (propuesta del cliente).
-// La textura cubre 2×2 piezas (1.20 m) con vetas distintas en cada una y juntas de fragua gris perla.
-function marbleTexture() {
+// ===== Opciones de porcelanato 60×60 =====
+// Para agregar una opción nueva, basta con sumar un objeto a esta lista.
+//   base: color de fondo · cloud: manchas suaves [color, cantidad] · veins: vetas [cantidad, color, grosor]
+//   pores: poros [cantidad, color] · bands: franjas horizontales [cantidad, color] · dots: puntitos · grout: fragua
+const TILE_OPTIONS = [
+  {id: 'perla', name: 'Mármol gris perla', note: 'Tu propuesta', seed: 11,
+   base: '#f1f2f5', cloud: ['rgba(208,211,218,.28)', 12],
+   veins: [[3, 'rgba(255,255,255,.85)', 2.6], [6, 'rgba(178,181,189,.32)', 0.8]], dots: 5, grout: '#cfd1d6'},
+  {id: 'calacatta', name: 'Calacatta cálido', note: 'Alternativa', seed: 21,
+   base: '#f4f1eb', cloud: ['rgba(226,219,206,.35)', 8],
+   veins: [[2, 'rgba(168,152,128,.6)', 3], [5, 'rgba(160,154,146,.35)', 0.9]], dots: 0, grout: '#ddd6ca'},
+  {id: 'sillar', name: 'Piedra sillar', note: 'Alternativa', seed: 33,
+   base: '#efe9dd', cloud: ['rgba(224,214,194,.4)', 12],
+   pores: [380, 'rgba(176,160,134,.4)'], bands: [14, 'rgba(214,201,176,.3)'], grout: '#ddd5c6'},
+  {id: 'cemento', name: 'Cemento perla', note: 'Alternativa', seed: 45,
+   base: '#e3e2de', cloud: ['rgba(204,201,195,.45)', 30],
+   pores: [160, 'rgba(150,148,142,.2)'], grout: '#d0cec9'},
+];
+
+// La textura cubre 2×2 piezas (1.20 m) con dibujo distinto en cada una, más las juntas (~2 mm).
+function tileTexture(o) {
   const S = 1024, P = 512;
   const c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d');
-  let seed = 11;
+  let seed = o.seed;
   const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let ty = 0; ty < 2; ty++) for (let tx = 0; tx < 2; tx++) {
     const ox = tx * P, oy = ty * P;
     g.save(); g.beginPath(); g.rect(ox, oy, P, P); g.clip();
-    g.fillStyle = '#f1f2f5'; g.fillRect(ox, oy, P, P);
-    for (let i = 0; i < 12; i++) {
+    g.fillStyle = o.base; g.fillRect(ox, oy, P, P);
+    for (let i = 0; i < o.cloud[1]; i++) {
       const x = ox + r() * P, y = oy + r() * P, rad = 80 + r() * 220;
       const gr = g.createRadialGradient(x, y, 0, x, y, rad);
-      gr.addColorStop(0, 'rgba(208,211,218,.28)'); gr.addColorStop(1, 'rgba(208,211,218,0)');
+      gr.addColorStop(0, o.cloud[0]); gr.addColorStop(1, o.cloud[0].replace(/[\d.]+\)$/, '0)'));   // mismo color, transparente
       g.fillStyle = gr; g.fillRect(ox, oy, P, P);
     }
-    for (const [n, col, w] of [[3, 'rgba(255,255,255,.85)', 2.6], [6, 'rgba(178,181,189,.32)', 0.8]]) {
+    if (o.bands) for (let i = 0; i < o.bands[0]; i++) { g.fillStyle = o.bands[1]; g.fillRect(ox, oy + r() * P, P, 1 + r() * 6); }
+    if (o.pores) for (let i = 0; i < o.pores[0]; i++) {
+      g.fillStyle = o.pores[1]; g.beginPath();
+      g.ellipse(ox + r() * P, oy + r() * P, 1 + r() * 5, 0.6 + r() * 1.8, 0, 0, Math.PI * 2); g.fill();
+    }
+    for (const [n, col, w] of (o.veins || [])) {
       for (let k = 0; k < n; k++) {
         let x = ox - 30 + r() * 60, y = oy + 150 + r() * 360;
         g.strokeStyle = col; g.lineWidth = w * (0.5 + r());
@@ -189,10 +276,10 @@ function marbleTexture() {
         g.stroke();
       }
     }
-    for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(110,110,116,.45)'; g.fillRect(ox + r() * P, oy + r() * P, 2, 2); }
+    for (let i = 0; i < (o.dots || 0); i++) { g.fillStyle = 'rgba(110,110,116,.45)'; g.fillRect(ox + r() * P, oy + r() * P, 2, 2); }
     g.restore();
   }
-  g.fillStyle = '#cfd1d6';                                   // juntas de ~2 mm, fragua gris perla
+  g.fillStyle = o.grout;
   for (let i = 0; i <= 2; i++) { g.fillRect(i * P - 1.5, 0, 3, S); g.fillRect(0, i * P - 1.5, S, 3); }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -200,7 +287,9 @@ function marbleTexture() {
   t.anisotropy = 8;
   return t;
 }
-const marble = marbleTexture();
+const tileCache = {};
+const getTile = id => tileCache[id] || (tileCache[id] = tileTexture(TILE_OPTIONS.find(o => o.id === id)));
+const marble = getTile('perla');
 const envTex = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 
 // Materiales
@@ -507,16 +596,56 @@ const help = $('help'), cross = $('cross'), menu = $('menu');
 // Menú lateral
 if (innerWidth < 760) menu.classList.add('closed');
 $('menuBtn').onclick = () => menu.classList.toggle('closed');
+$('menuClose').onclick = () => menu.classList.add('closed');
 function toggleRow(id, state) { $(id).classList.toggle('on', state); }
 
+// Pantalla de carga
+const loader = $('loader');
+function showLoader(text) {
+  $('loaderText').textContent = text;
+  loader.classList.add('soft'); loader.classList.remove('hide');
+}
+const hideLoader = () => loader.classList.add('hide');
+
+// Selector de porcelanato (se arma solo a partir de TILE_OPTIONS)
+let tileId = 'perla';
+function setTile(id) {
+  tileId = id;
+  const tex = getTile(id);
+  M.tileGloss.map = M.tileMate.map = tex;
+  M.tileGloss.needsUpdate = M.tileMate.needsUpdate = true;
+  document.querySelectorAll('.tile').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  $('vTile').textContent = TILE_OPTIONS.find(o => o.id === id).name;
+}
+TILE_OPTIONS.forEach(o => {
+  const b = document.createElement('button');
+  b.className = 'tile'; b.dataset.id = o.id;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 92;
+  b.append(cv);
+  const txt = document.createElement('div');
+  txt.innerHTML = `<b>${o.name}</b><span>${o.note}</span>`;
+  b.append(txt);
+  b.onclick = () => {
+    if (o.id === tileId) return;
+    if (!tileCache[o.id]) {                 // generar la textura toma un momento: avisar
+      showLoader('Aplicando ' + o.name + '…');
+      setTimeout(() => { setTile(o.id); requestAnimationFrame(() => requestAnimationFrame(hideLoader)); }, 30);
+    } else setTile(o.id);
+  };
+  $('tileList').append(b);
+  // Miniatura: se dibuja después de la primera carga para no demorarla
+  setTimeout(() => cv.getContext('2d').drawImage(getTile(o.id).image, 0, 0, 512, 512, 0, 0, 92, 92), 400);
+});
+
 function setView(pos, tgt) { camera.position.set(...pos); orbit.target.set(...tgt); orbit.update(); }
-const viewOverview = () => setView([-1.6, 4.2, 4.6], [W / 2, 1.1, D / 2]);
+const viewOverview = () => setView([W / 2 + 0.5, 4.9, -1.9], [W / 2 + 0.1, 0.6, D / 2 + 0.2]);
 const viewDoor = () => setView([0.40, 1.60, D + 0.9], [1.5, 1.4, 0.4]);
 const viewTop = () => setView([W / 2, 7, D / 2 + 0.01], [W / 2, 0, D / 2]);
 
 function setMode(m) {
   $('bOrbit').classList.toggle('on', m === 'orbit');
   $('bWalk').classList.toggle('on', m === 'walk');
+  $('vCam').textContent = m === 'orbit' ? 'Órbita' : 'Recorrer';
   if (m === 'orbit') help.textContent = isTouch
     ? 'Un dedo: girar · Dos dedos: zoom y mover'
     : 'Arrastra: girar · Rueda: zoom · Clic derecho: mover';
@@ -563,6 +692,7 @@ function setRoofOpt(o) {
   roofA.visible = o === 'A'; roofB.visible = o === 'B';
   $('bRoofA').classList.toggle('on', o === 'A');
   $('bRoofB').classList.toggle('on', o === 'B');
+  $('vTecho').textContent = o === 'A' ? 'A · Plano' : 'B · En caída';
   refreshLabels();
 }
 $('bRoofA').onclick = () => setRoofOpt('A');
@@ -584,10 +714,12 @@ function applyLighting() {
   $('bDayOn').classList.toggle('on', isDay);
   $('bNightOn').classList.toggle('on', !isDay);
   toggleRow('tLights', lightsOn);
+  $('vLuz').textContent = (isDay ? 'Día' : 'Noche') + (lightsOn ? ' · luces' : '');
 }
 
 $('tAcab').onclick = () => {
   acabOn = !acabOn; acab.visible = acabOn; toggleRow('tAcab', acabOn);
+  $('vCapas').textContent = acabOn ? 'Obra + acabados' : 'Solo obra';
   $('tRoof').classList.toggle('dis', !acabOn);
   refreshLabels(); applyLighting();
 };
@@ -634,8 +766,10 @@ function tick() {
   }
   renderer.render(scene, camera);
   labelRenderer.render(scene, camera);
+  if (++frames === 3) hideLoader();          // ya se dibujó: quitar la pantalla de carga
   requestAnimationFrame(tick);
 }
+let frames = 0;
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
@@ -643,9 +777,10 @@ addEventListener('resize', () => {
   labelRenderer.setSize(innerWidth, innerHeight);
 });
 
-viewOverview();
+viewDoor();                                   // arranca mirando el interior desde la puerta
 setMode('orbit');
 setRoofOpt('A');
+setTile('perla');
 applyLighting();
 tick();
 </script>
