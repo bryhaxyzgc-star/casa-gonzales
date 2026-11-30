@@ -81,6 +81,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {PointerLockControls} from 'three/addons/controls/PointerLockControls.js';
 import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 // Medidas en metros. x: izquierda -> derecha, z: fondo (0) -> frente/cocina (D), y: altura
 const W = 2.40, D = 2.10, H = 2.72, T = 0.15;     // H = altura de las paredes del patio, alero y techo de la cocina
@@ -158,8 +159,51 @@ function woodTexture(planks) {
   return t;
 }
 
+// Porcelanato 60×60 marmolizado gris perla (propuesta del cliente).
+// La textura cubre 2×2 piezas (1.20 m) con vetas distintas en cada una y juntas de fragua gris perla.
+function marbleTexture() {
+  const S = 1024, P = 512;
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d');
+  let seed = 11;
+  const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let ty = 0; ty < 2; ty++) for (let tx = 0; tx < 2; tx++) {
+    const ox = tx * P, oy = ty * P;
+    g.save(); g.beginPath(); g.rect(ox, oy, P, P); g.clip();
+    g.fillStyle = '#e4e5e9'; g.fillRect(ox, oy, P, P);
+    for (let i = 0; i < 14; i++) {
+      const x = ox + r() * P, y = oy + r() * P, rad = 60 + r() * 200;
+      const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+      gr.addColorStop(0, 'rgba(196,199,206,.45)'); gr.addColorStop(1, 'rgba(196,199,206,0)');
+      g.fillStyle = gr; g.fillRect(ox, oy, P, P);
+    }
+    for (const [n, col, w] of [[4, 'rgba(250,250,252,.9)', 3.5], [7, 'rgba(165,168,176,.5)', 1.1]]) {
+      for (let k = 0; k < n; k++) {
+        let x = ox - 30 + r() * 60, y = oy + 150 + r() * 360;
+        g.strokeStyle = col; g.lineWidth = w * (0.5 + r());
+        g.beginPath(); g.moveTo(x, y);
+        while (x < ox + P + 30) { x += 10 + r() * 16; y += -(5 + r() * 8) + (r() - 0.5) * 12; g.lineTo(x, y); }
+        g.stroke();
+      }
+    }
+    for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(90,90,95,.6)'; g.fillRect(ox + r() * P, oy + r() * P, 3, 3); }
+    g.restore();
+  }
+  g.fillStyle = '#b9bbc1';                                   // juntas de ~2 mm
+  for (let i = 0; i <= 2; i++) { g.fillRect(i * P - 1.5, 0, 3, S); g.fillRect(0, i * P - 1.5, S, 3); }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 8;
+  return t;
+}
+const marble = marbleTexture();
+const envTex = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+
 // Materiales
 const M = {
+  tileGloss: new THREE.MeshStandardMaterial({map: marble, roughness: 0.12, envMap: envTex, envMapIntensity: 0.35}),
+  tileMate:  new THREE.MeshStandardMaterial({map: marble, roughness: 0.75}),
   white:  new THREE.MeshStandardMaterial({color: 0xf5f5f2, roughness: 0.92}),
   floor:  new THREE.MeshStandardMaterial({color: 0xe9e7e2, roughness: 0.95}),
   cement: new THREE.MeshStandardMaterial({color: 0x9c978e, roughness: 1}),
@@ -202,6 +246,28 @@ function box(w, h, d, x, y, z, mat, cast = true) {
   target.add(m);
   return m;
 }
+// Pieza de enchape: UVs en coordenadas reales para que las juntas de 60 cm calcen entre paredes.
+// Las juntas horizontales arrancan a 8 cm del piso (tira cortada abajo) → 0.08, 0.68, 1.28, 1.88.
+function tileBox(w, h, d, x, y, z, mat) {
+  const geo = new THREE.BoxGeometry(w, h, d);
+  const cx = x + w / 2, cy = y + h / 2, cz = z + d / 2;
+  const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const wx = p.getX(i) + cx, wy = p.getY(i) + cy, wz = p.getZ(i) + cz;
+    const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));
+    let u, v;
+    if (ay >= ax && ay >= az) { u = wx; v = wz; }
+    else if (ax >= az) { u = wz; v = wy - 0.08; }
+    else { u = wx; v = wy - 0.08; }
+    uv.setXY(i, u / 1.2, v / 1.2);
+  }
+  uv.needsUpdate = true;
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(cx, cy, cz); m.receiveShadow = true;
+  target.add(m);
+  return m;
+}
+
 function cyl(r, len, axis, cx, cy, cz, mat) {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), mat);
   if (axis === 'z') m.rotation.x = Math.PI / 2;
@@ -268,7 +334,7 @@ label('Luminaria del alero', ALERO / 2, H - 0.25, D / 2 - 0.15);
 
 label('Vano abierto 160 × 1.44 · murete 1.28 m', DOOR_W + (W - DOOR_W) / 2, MURETE_H + 0.1, D - 0.05);
 
-box(0.04, DOOR_H, DOOR_W, 0.0, 0, D - DOOR_W, M.white);   // puerta abierta hacia adentro
+box(0.04, DOOR_H, DOOR_W, 0.015, 0, D - DOOR_W, M.white); // puerta abierta hacia adentro
 label('Puerta 80 cm', DOOR_W / 2, 1.0, D + 0.05);
 
 // Lavadero de cemento
@@ -297,7 +363,7 @@ label('Agua', W - 0.05, 1.24, 0.75);
 label('Agua', W - 0.05, 1.24, 1.35);
 stub(0.025, 0.04, 0.65, 1.25, M.dark);
 label('Desagüe lavadora', W - 0.05, 0.56, 1.25);
-box(0.02, 0.08, 0.12, W - 0.02, 1.21, 1.59, M.white);
+box(0.03, 0.08, 0.12, W - 0.03, 1.21, 1.59, M.white);
 label('Tomacorriente', W - 0.05, 1.36, 1.65);
 
 const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 12, 0, Math.PI), M.lamp);
@@ -310,6 +376,21 @@ label('Luminaria 2.50 m', W - 0.1, 2.36, D / 2);
 
 // ================= ACABADOS =================
 target = acab; layer = 'acab';
+
+// Enchape de porcelanato 60×60: brillante donde salpica el agua (h 1.80), mate en el resto (h 1.28)
+const E = 0.012;
+tileBox(1.40, 1.28, E, 0.40, 0, 0, M.tileMate);                     // pared 1, tramo bajo
+tileBox(0.60, 1.80, E, 1.80, 0, 0, M.tileGloss);                    // pared 1, 60 cm junto a la pared 2
+tileBox(0.40, 1.28, E, 0, 0, 0.05, M.tileMate);                     // cara del murito
+tileBox(E, 1.28, 0.05, 0.40, 0, 0, M.tileMate);                     // canto del murito
+tileBox(E, 1.80, D, W - E, 0, 0, M.tileGloss);                      // pared 2
+tileBox(W - DOOR_W, 1.28, E, DOOR_W, 0, D - E, M.tileMate);         // pared 3, cara interior del murete
+tileBox(W - DOOR_W, E, T / 2 + E, DOOR_W, MURETE_H, D - E, M.tileMate); // tope del murete hasta el eje
+tileBox(E, 1.28, T + E, DOOR_W - E, 0, D - E, M.tileMate);          // canto del murete junto a la puerta
+tileBox(E, 1.28, D - 0.05, 0, 0, 0.05, M.tileMate);                 // pared 4
+label('Porcelanato brillante · hasta 1.80', W - 0.05, 1.72, 1.85);
+label('Porcelanato mate · hasta 1.28', 0.05, 1.16, 0.55);
+label('Tope del murete forrado hasta el eje', 1.95, MURETE_H + 0.06, D + 0.02);
 
 // Forro del alero: machihembrado tono madera
 box(ALERO, 0.012, D, 0, H - 0.092, 0, M.plank);
