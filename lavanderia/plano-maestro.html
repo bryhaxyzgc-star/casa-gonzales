@@ -35,10 +35,27 @@ ol.notes li{margin-bottom:8px}
 .dot{width:14px;height:14px;border-radius:50%;display:inline-block}
 .warn{background:#fff6e5;border:1px solid #f0d49a;border-radius:10px;padding:10px 12px;font-size:14px}
 .print{float:right;border:1px solid var(--ink);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px}
+.dwgtitle{font-weight:700;font-size:15px;margin-bottom:4px}
+.printonly{display:none}
+/* Impresión: solo planos y fotos. Hoja 1: pared 2 · Hoja 2: lavadero · Hoja 3: fotos */
+@page{size:A4 portrait;margin:10mm}
 @media print{
-  body{background:#fff} main{padding:0} .print{display:none}
-  .card{break-inside:avoid} #fotos{break-before:page}
-  h2{background:none;color:var(--ink);border-bottom:2px solid var(--ink);border-radius:0;padding:4px 0}
+  body{background:#fff;font-size:12px} main{max-width:none;padding:0}
+  .print,.noprint{display:none !important}
+  .printonly{display:block;font-size:12px;font-weight:700;border:1.5px solid var(--ink);padding:5px 8px;margin:4px 0 6px}
+  header{margin-bottom:4px;padding-bottom:4px;border-bottom-width:2px} h1{font-size:20px} .sub{font-size:11px}
+  h2{background:none;color:var(--ink);border-bottom:2px solid var(--ink);border-radius:0;padding:2px 0;margin:6px 0 6px;font-size:16px}
+  .card{border:none;padding:0;margin:0 0 6px;break-inside:avoid}
+  #secPared svg{max-height:232mm;width:auto;max-width:100%;margin:0 auto}
+  #secLav{break-before:page}
+  #secLav .grid2{grid-template-columns:1fr 1fr;gap:10px}
+  #secLav svg#plan{max-height:105mm;width:auto;max-width:100%;margin:0 auto}
+  #secLav svg#cut,#secLav svg#key{max-height:120mm;width:auto;max-width:100%;margin:0 auto}
+  #fotos{break-before:page}
+  .photos{grid-template-columns:1fr 1fr;gap:6px}
+  .photos figure{border:none;break-inside:avoid}
+  .photos figcaption{padding:2px 0 4px;font-size:11px}
+  .legend{font-size:11px;margin-top:2px}
 }
 </style>
 </head>
@@ -46,21 +63,18 @@ ol.notes li{margin-bottom:8px}
 <main>
 <header>
   <button class="print" onclick="print()">Imprimir</button>
+  <a class="print" style="margin-right:8px;text-decoration:none;color:inherit" href="plano-maestro.pdf" download>Descargar PDF</a>
   <h1>Lavandería · Medidas para el maestro</h1>
   <div class="sub">Casa Gonzales · Patio de 240 × 210 cm · Lavadero de cemento forrado en porcelanato · Techo opción A</div>
 </header>
 
-<div class="warn"><b>Cómo leer las medidas:</b> todo está en <b>centímetros</b>. Las <b>alturas</b> se miden desde el <b>piso terminado</b>. Las distancias horizontales se miden desde la <b>pared 1 (la del fondo)</b>. Los puntos se marcan al <b>centro</b>.</div>
+<div class="warn noprint"><b>Cómo leer las medidas:</b> todo está en <b>centímetros</b>. Las <b>alturas</b> (↑) se miden desde el <b>piso terminado</b>. Las distancias (→) se miden desde la <b>pared 1 (la del fondo)</b>. Los puntos se marcan al <b>centro</b>.</div>
+<div class="printonly">Medidas en centímetros · ↑ altura desde el piso terminado · → distancia desde la pared 1 (fondo) · medidas terminadas, con porcelanato</div>
 
-<h2>1 · Dónde va el lavadero</h2>
+<section id="secPared">
+<h2>Pared 2 vista de frente: lavadero y puntos</h2>
 <div class="card">
-  <svg id="key" viewBox="-30 -30 330 290"></svg>
-  <div class="cap">Vista desde arriba del patio. El lavadero va pegado a la <b>pared 2 (derecha)</b>, empezando en la esquina con la <b>pared 1 (fondo)</b>.</div>
-</div>
-
-<h2>2 · Pared 2 vista de frente: lavadero y puntos</h2>
-<div class="card">
-  <svg id="elev" viewBox="-62 -14 300 312"></svg>
+  <svg id="elev" viewBox="-64 -22 304 324"></svg>
   <div class="legend">
     <span><i class="dot" style="background:var(--blue)"></i>Agua</span>
     <span><i class="dot" style="background:#555"></i>Desagüe</span>
@@ -68,29 +82,40 @@ ol.notes li{margin-bottom:8px}
     <span><i class="dot" style="background:#e0a030"></i>Luz</span>
     <span><i class="dot" style="background:#9aa;border-radius:2px"></i>Lavadora (referencia)</span>
   </div>
-  <div class="cap">Parado en el patio, mirando la pared derecha. A la izquierda está la pared 1 (fondo) y a la derecha el murete de la ventana.</div>
+  <div class="cap noprint">Parado en el patio, mirando la pared derecha. A la izquierda está la pared 1 (fondo) y a la derecha el murete de la ventana.</div>
 </div>
+</section>
 
-<h2>3 · Lista de puntos (agua, desagüe y luz)</h2>
+<section class="noprint">
+<h2>Lista de puntos (agua, desagüe y luz)</h2>
 <div class="card">
 <table>
   <tr><th>N°</th><th>Qué es</th><th>Altura</th><th>Desde pared 1</th><th>Nota</th></tr>
   <tbody id="pts"></tbody>
 </table>
 </div>
+</section>
 
-<h2>4 · Lavadero: medidas</h2>
+<section id="secLav">
+<h2>Lavadero: medidas</h2>
+<div class="card">
+  <div class="dwgtitle">Visto desde arriba</div>
+  <svg id="plan" viewBox="-22 -24 156 104"></svg>
+  <div class="cap noprint">Arriba está la pared 2. Largo total 110, fondo 50. El muro de 5 entre la repisa y la poza va solo encima de la losa.</div>
+</div>
 <div class="grid2">
   <div class="card">
-    <svg id="plan" viewBox="-22 -24 156 104"></svg>
-    <div class="cap"><b>Vista desde arriba.</b> Arriba está la pared 2. Largo total 110, fondo 50. El muro de 5 entre la repisa y la poza va solo encima de la losa.</div>
+    <div class="dwgtitle">Corte por el centro de la poza</div>
+    <svg id="cut" viewBox="-40 -8 120 150"></svg>
+    <div class="cap noprint">A la izquierda está la pared 2. La poza tiene 27 de hondo y abajo queda un hueco libre.</div>
   </div>
   <div class="card">
-    <svg id="cut" viewBox="-40 -8 120 150"></svg>
-    <div class="cap"><b>Corte por el centro de la poza.</b> A la izquierda está la pared 2. La poza tiene 27 de hondo y abajo queda un hueco libre.</div>
+    <div class="dwgtitle">Ubicación en el patio</div>
+    <svg id="key" viewBox="-34 -34 345 300"></svg>
+    <div class="cap noprint">El lavadero va pegado a la <b>pared 2 (derecha)</b>, empezando en la esquina con la <b>pared 1 (fondo)</b>.</div>
   </div>
 </div>
-<div class="card">
+<div class="card noprint">
 <table>
   <tr><th>Parte</th><th>Medida terminada</th></tr>
   <tr><td>Largo total (desde la pared 1)</td><td class="big">110</td></tr>
@@ -105,8 +130,10 @@ ol.notes li{margin-bottom:8px}
   <tr><td>Debajo de la losa</td><td>hueco libre de 55 de alto en todo el largo (sin pata a la izquierda)</td></tr>
 </table>
 </div>
+</section>
 
-<h2>5 · Notas para el maestro</h2>
+<section class="noprint">
+<h2>Notas para el maestro</h2>
 <div class="card">
 <ol class="notes">
   <li><b>Sin pata a la izquierda:</b> la losa de abajo (55 a 60) se apoya solo en el muro final y en las paredes. Debe ir <b>empotrada en la pared 1 y en la pared 2, con fierro</b>, para que no se cuelgue con el peso de la poza llena.</li>
@@ -121,9 +148,10 @@ ol.notes li{margin-bottom:8px}
   <li><b>Porcelanato de la pared 2:</b> va hasta <b>180</b> de alto. La primera fila es una tira de 8 cm pegada al piso; luego piezas de 60 × 60 (juntas a 8, 68 y 128).</li>
 </ol>
 </div>
+</section>
 
-<h2 id="fotos">6 · Así quedará</h2>
-<div class="cap" style="margin-bottom:10px">Imágenes del 3D con el techo A. Paredes de mármol gris perla, lavadero PPY66011, piso Mollendo Mix y puerta con franjas y rama. Son referenciales: los colores reales dependen del lote del porcelanato y de la luz.</div>
+<h2 id="fotos">Así quedará</h2>
+<div class="cap noprint" style="margin-bottom:10px">Imágenes del 3D con el techo A. Paredes de mármol gris perla, lavadero PPY66011, piso Mollendo Mix y puerta con franjas y rama. Son referenciales: los colores reales dependen del lote del porcelanato y de la luz.</div>
 <div class="photos">
   <figure><img src="renders/desde-la-puerta.jpg" alt="Vista general desde la puerta"><figcaption><b>Desde la puerta:</b> lavadero, lavadora, tendedero y panel de madera.</figcaption></figure>
   <figure><img src="renders/lavadero.jpg" alt="Detalle del lavadero"><figcaption><b>El lavadero:</b> caño negro, repisa al nivel de la poza y bajante en L.</figcaption></figure>
@@ -132,7 +160,7 @@ ol.notes li{margin-bottom:8px}
   <figure><img src="renders/tendedero.jpg" alt="Tendedero retráctil"><figcaption><b>Tendedero retráctil</b> en la pared 1, con ropa colgada.</figcaption></figure>
   <figure><img src="renders/noche.jpg" alt="Vista de noche"><figcaption><b>De noche:</b> luminaria lineal y panel LED del alero.</figcaption></figure>
 </div>
-<p class="cap" style="margin-top:14px">Ver el 3D completo: <a href="./">abrir el modelo 3D</a></p>
+<p class="cap noprint" style="margin-top:14px">Ver el 3D completo: <a href="./">abrir el modelo 3D</a></p>
 </main>
 
 <script>
@@ -176,35 +204,38 @@ function dimV(s, x, y1, y2, label, size = 4, side = -1) {
   rect(s, -6, -6, 252, 6, '#bbb', 'none'); rect(s, -6, 0, 6, 210, '#bbb', 'none'); rect(s, 240, -6, 6, 216, '#bbb', 'none');
   rect(s, 80, 210, 166, 6, '#bbb', 'none');
   rect(s, 190, 0, 50, 110, '#e6efe0', '#3b7d2c', 1);
-  text(s, 215, 58, 'Lava-', 6, {'text-anchor': 'middle', 'font-weight': 700}); text(s, 215, 66, 'dero', 6, {'text-anchor': 'middle', 'font-weight': 700});
+  text(s, 215, 52, 'Lava-', 10, {'text-anchor': 'middle', 'font-weight': 700}); text(s, 215, 63, 'dero', 10, {'text-anchor': 'middle', 'font-weight': 700});
   rect(s, 178, 114, 60, 60, 'none', '#999', 0.6, {'stroke-dasharray': '3 2'});
-  text(s, 208, 147, 'Lavadora', 5, {'text-anchor': 'middle', fill: '#777'});
-  text(s, 120, -11, 'PARED 1 (fondo)', 7, {'text-anchor': 'middle', 'font-weight': 700});
-  text(s, 256, 105, 'PARED 2', 7, {'font-weight': 700, transform: 'rotate(90 256 105)', 'text-anchor': 'middle'});
-  text(s, 40, 228, 'Puerta', 6, {'text-anchor': 'middle'});
-  text(s, 160, 228, 'PARED 3 · murete y ventana', 6, {'text-anchor': 'middle', 'font-weight': 700});
-  text(s, -12, 105, 'PARED 4', 7, {'font-weight': 700, transform: 'rotate(-90 -12 105)', 'text-anchor': 'middle'});
-  el(s, 'circle', {cx: 120, cy: 105, r: 3, fill: '#555'}); text(s, 120, 98, 'sumidero', 5, {'text-anchor': 'middle', fill: '#555'});
-  dimH(s, 0, 240, 252, '240', 6); dimV(s, 274, 0, 210, '210', 6, 1);
+  text(s, 208, 147, 'Lavadora', 8, {'text-anchor': 'middle', fill: '#777'});
+  text(s, 120, -11, 'PARED 1 (fondo)', 10, {'text-anchor': 'middle', 'font-weight': 700});
+  text(s, 258, 105, 'PARED 2', 10, {'font-weight': 700, transform: 'rotate(90 258 105)', 'text-anchor': 'middle'});
+  text(s, 40, 228, 'Puerta', 9, {'text-anchor': 'middle'});
+  text(s, 160, 228, 'PARED 3 · murete y ventana', 9, {'text-anchor': 'middle', 'font-weight': 700});
+  text(s, -12, 105, 'PARED 4', 10, {'font-weight': 700, transform: 'rotate(-90 -12 105)', 'text-anchor': 'middle'});
+  el(s, 'circle', {cx: 120, cy: 105, r: 3, fill: '#555'}); text(s, 120, 98, 'sumidero', 8, {'text-anchor': 'middle', fill: '#555'});
+  dimH(s, 0, 240, 252, '240', 10); dimV(s, 278, 0, 210, '210', 10, 1);
 }
 
 // ===== 2 · Elevación de la pared 2 =====
 {
   const s = document.getElementById('elev');
   const Y = h => 285 - h;                          // altura (cm) → coordenada del dibujo
+  // cómo leer
+  text(s, -62, -14, 'Medidas en cm   ·   ↑ altura desde el piso terminado   ·   → distancia desde la pared 1', 4.4, {'font-weight': 700});
   rect(s, 0, Y(272), 210, 272, '#fbfaf7', '#222', 0.8);
   rect(s, 0, Y(180), 210, 180, '#f0f1f4', 'none');                       // porcelanato
   for (const h of [8, 68, 128]) line(s, 0, Y(h), 210, Y(h), '#cfd2d8', 0.3);
   for (let x = 60; x < 210; x += 60) line(s, x, Y(180), x, Y(0), '#cfd2d8', 0.3);
-  line(s, 0, Y(180), 210, Y(180), '#8a5a32', 0.4, {'stroke-dasharray': '2 1.5'});
-  text(s, 208, Y(180) - 1.5, 'porcelanato hasta 180', 3.6, {'text-anchor': 'end', fill: '#8a5a32'});
+  line(s, 0, Y(180), 210, Y(180), '#8a5a32', 0.5, {'stroke-dasharray': '2 1.5'});
+  text(s, 208, Y(180) - 1.8, 'porcelanato hasta 180', 4.2, {'text-anchor': 'end', fill: '#8a5a32', 'font-weight': 700});
   rect(s, 75, Y(272), 60, 92, '#d9b88f', '#8a5a32', 0.4);               // panel de listones
   for (let x = 79; x < 135; x += 4.5) line(s, x, Y(272), x, Y(180), '#a77a4c', 0.5);
-  text(s, 105, Y(200), 'listones de madera', 3.6, {'text-anchor': 'middle', fill: '#5a3a1c', 'font-weight': 700});
+  text(s, 105, Y(197), 'listones de madera', 4.2, {'text-anchor': 'middle', fill: '#4a2f16', 'font-weight': 700});
+  text(s, 105, Y(191), '60 de ancho (75 a 135)', 3.8, {'text-anchor': 'middle', fill: '#4a2f16'});
   // lavadora de referencia
   rect(s, 114, Y(102), 60, 102, 'none', '#9aa', 0.5, {'stroke-dasharray': '2.5 1.5'});
-  text(s, 144, Y(45), 'lavadora', 4, {'text-anchor': 'middle', fill: '#899'});
-  text(s, 144, Y(39), '(carga superior)', 3.2, {'text-anchor': 'middle', fill: '#899'});
+  text(s, 144, Y(42), 'lavadora', 4.4, {'text-anchor': 'middle', fill: '#899'});
+  text(s, 144, Y(35), '(carga superior)', 3.6, {'text-anchor': 'middle', fill: '#899'});
   // lavadero
   const g = '#c9c4bb';
   rect(s, 0, Y(87), 40, 5, g);                                            // repisa de arriba
@@ -212,39 +243,42 @@ function dimV(s, x, y1, y2, label, size = 4, side = -1) {
   rect(s, 40, Y(87), 5, 27, g);                                           // muro entre repisa y poza (solo arriba)
   rect(s, 105, Y(87), 5, 87, g);                                          // muro final: único apoyo
   rect(s, 45, Y(87), 60, 27, g);                                          // borde de la poza
-  text(s, 75, Y(76), 'poza', 4.5, {'text-anchor': 'middle', 'font-weight': 700});
-  text(s, 20, Y(73), 'repisa', 3.8, {'text-anchor': 'middle', fill: '#555'});
-  text(s, 52, Y(30), 'hueco libre (sin pata a la izquierda)', 3.6, {'text-anchor': 'middle', fill: '#777'});
+  text(s, 75, Y(75), 'poza', 5.2, {'text-anchor': 'middle', 'font-weight': 700});
+  text(s, 20, Y(73), 'repisa', 4.4, {'text-anchor': 'middle', fill: '#444'});
+  text(s, 52, Y(22), 'hueco libre · sin pata a la izquierda', 4.2, {'text-anchor': 'middle', fill: '#666', 'font-weight': 700});
   // bajante en L (opción A)
   el(s, 'polyline', {points: `7,${Y(272)} 7,${Y(138)} 62,${Y(138)} 62,${Y(126)}`, fill: 'none', stroke: '#7a9cc0', 'stroke-width': 1.6, 'stroke-dasharray': '3 1.5'});
-  text(s, 9, Y(141), 'bajante de lluvia 3" (techo A)', 3.2, {fill: '#5a7da3'});
-  // puntos
+  text(s, 10, Y(142), 'bajante de lluvia 3" · codo a 138', 3.8, {fill: '#3d6a96', 'font-weight': 700});
+  // puntos con su nombre y sus medidas al lado
+  const LBL = {
+    1: ['Caño lavadero', 5, -1.5], 2: ['Llave lavadora', 5, -1.5], 3: ['Desagüe lavadora', 5, -1.5],
+    4: ['Tomacorriente', 5, -5], 5: ['Punto de luz', 5, -1.5], 6: ['Desagüe poza', 5, 5],
+  };
   for (const p of PTS) {
     const cy = Y(p.h);
-    if (p.n === 6) { el(s, 'circle', {cx: p.x, cy, r: 2.2, fill: '#fff', stroke: COL.des, 'stroke-width': 0.8, 'stroke-dasharray': '1 0.8'}); }
+    if (p.n === 6) el(s, 'circle', {cx: p.x, cy, r: 2.4, fill: '#fff', stroke: COL.des, 'stroke-width': 1, 'stroke-dasharray': '1 0.8'});
     else if (p.type === 'elec') rect(s, p.x - 3, cy - 2.2, 6, 4.4, COL.elec, 'none');
-    else el(s, 'circle', {cx: p.x, cy, r: 2.4, fill: COL[p.type]});
-    el(s, 'circle', {cx: p.x + 6, cy: cy - 6, r: 3.4, fill: '#1f1d1a'});
-    text(s, p.x + 6, cy - 4.7, p.n, 4, {'text-anchor': 'middle', fill: '#fff', 'font-weight': 700});
+    else el(s, 'circle', {cx: p.x, cy, r: 2.6, fill: COL[p.type]});
+    const [name, dx, dy] = LBL[p.n];
+    const l1 = `${p.n} · ${name}`, l2 = p.n === 6 ? `↑55 fondo   →75` : `↑${p.h}   →${p.x}`;
+    const x0 = p.x + dx, y0 = cy + dy, wBox = Math.max(l1.length, l2.length) * 2.3 + 3;
+    rect(s, x0 - 1.5, y0 - 4.4, wBox, 11.6, '#fff', COL[p.type], 0.4, {rx: 1.2, opacity: 0.93});
+    text(s, x0, y0, l1, 4.2, {'font-weight': 700});
+    text(s, x0, y0 + 5.4, l2, 4.4, {'font-weight': 700, fill: COL[p.type] === '#555' ? '#333' : COL[p.type]});
   }
-  // cotas: alturas a la izquierda
+  // alturas a la izquierda
   const hs = [[0, 55], [55, 60], [60, 87], [87, 115], [115, 180], [180, 260], [260, 272]];
   for (const [a, b] of hs) dimV(s, -8, Y(b), Y(a), '', 4);
   for (const h of [0, 55, 60, 65, 82, 87, 115, 125, 180, 260, 272]) {
-    text(s, -12, Y(h) + 1.3, h, 3.6, {'text-anchor': 'end', fill: '#8a5a32', 'font-weight': 700});
+    text(s, -12, Y(h) + 1.5, h, 4.4, {'text-anchor': 'end', fill: '#8a5a32', 'font-weight': 700});
     line(s, -10, Y(h), 0, Y(h), '#8a5a32', 0.2, {'stroke-dasharray': '1 1'});
   }
-  text(s, -36, Y(286), 'Alturas', 3.6, {fill: '#8a5a32', 'font-weight': 700});
-  // cotas horizontales abajo
-  dimH(s, 0, 40, 296, '40', 3.8); dimH(s, 40, 45, 296, '5', 3.2); dimH(s, 45, 105, 296, '60', 3.8); dimH(s, 105, 110, 296, '5', 3.2);
-  dimH(s, 110, 210, 296, '100 libre (lavadora)', 3.8);
-  text(s, 0, 291 - 1, 'pared 1', 3.2, {fill: '#555'});
-  text(s, 210, 291 - 1, 'murete', 3.2, {fill: '#555', 'text-anchor': 'end'});
-  // cotas de los puntos (desde pared 1)
-  for (const p of PTS.filter(p => p.n !== 6)) {
-    line(s, p.x, Y(p.h) + 3, p.x, Y(p.h) + 9, '#2f6fb4', 0.25, {'stroke-dasharray': '1 0.8'});
-    text(s, p.x, Y(p.h) + 12.5, '↔' + p.x, 3.2, {'text-anchor': 'middle', fill: '#2f6fb4', 'font-weight': 700});
-  }
+  text(s, -62, Y(286) + 2, '↑ alturas', 4.4, {fill: '#8a5a32', 'font-weight': 700});
+  // medidas horizontales abajo (desde la pared 1)
+  dimH(s, 0, 40, 297, '40', 4.6); dimH(s, 40, 45, 297, '5', 3.6); dimH(s, 45, 105, 297, '60', 4.6); dimH(s, 105, 110, 297, '5', 3.6);
+  dimH(s, 110, 210, 297, '100 libre (lavadora)', 4.4);
+  text(s, 1, 290.5, 'pared 1', 4, {fill: '#444', 'font-weight': 700});
+  text(s, 209, 290.5, 'murete', 4, {fill: '#444', 'text-anchor': 'end', 'font-weight': 700});
 }
 
 // ===== Tabla de puntos =====
