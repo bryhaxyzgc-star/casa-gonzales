@@ -71,7 +71,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
   <header>
     <div>
       <h1>Patio de lavandería</h1>
-      <div class="sub">240 × 210 cm · <a href="../">volver a la casa</a></div>
+      <div class="sub">240 × 210 cm · <a href="../">volver a la casa</a> · <a href="plano-maestro.html">medidas para el maestro</a></div>
     </div>
     <button id="menuClose" aria-label="Cerrar menú">×</button>
   </header>
@@ -1222,6 +1222,17 @@ FLOOR_OPTIONS.forEach(o => {
 
 function setView(pos, tgt) { camera.position.set(...pos); orbit.target.set(...tgt); orbit.update(); }
 window.setView = setView;   // para probar vistas desde la consola
+// Foto en alta resolución del encuadre actual (para las hojas del proyecto)
+window.snapshot = (w = 1600, h = 1000) => {
+  const prev = renderer.getSize(new THREE.Vector2());
+  renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.render(scene, camera);
+  const url = renderer.domElement.toDataURL('image/jpeg', 0.9);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.setSize(prev.x, prev.y, false);
+  camera.aspect = prev.x / prev.y; camera.updateProjectionMatrix();
+  return url;
+};
 const viewOverview = () => setView([W / 2 + 0.5, 4.9, -1.9], [W / 2 + 0.1, 0.6, D / 2 + 0.2]);
 const viewDoor = () => setView([0.95, 1.75, D + 1.0], [1.45, 1.2, 0.4]);   // desde la cocina, mirando por la ventana
 const viewTop = () => setView([W / 2, 7, D / 2 + 0.01], [W / 2, 0, D / 2]);
