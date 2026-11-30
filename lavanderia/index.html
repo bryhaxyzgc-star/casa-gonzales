@@ -579,11 +579,10 @@ label('Puerta 80 cm', DOOR_W / 2, 1.0, D + 0.05);
 // Lavadero de cemento
 const lx = W - LAV_D;
 box(LAV_D, 0.05, 0.40, lx, LAV_H - 0.05, 0, M.cement);   // repisa de arriba, al nivel del borde de la poza
-box(LAV_D, 0.05, 0.40, lx, 0.30, 0, M.cement);
-box(LAV_D, LAV_H, 0.05, lx, 0, 0.40, M.cement);
-box(LAV_D, LAV_H, 0.05, lx, 0, 1.05, M.cement);
-box(LAV_D, 0.05, 0.60, lx, 0.55, 0.45, M.cement);
-box(0.05, LAV_H - 0.55, 0.60, lx, 0.55, 0.45, M.cement);
+box(LAV_D, 0.05, 1.05, lx, 0.55, 0, M.cement);              // losa: repisa de abajo y fondo de la poza (una sola, de 55 a 60)
+box(LAV_D, LAV_H - 0.60, 0.05, lx, 0.60, 0.40, M.cement);   // muro entre repisa y poza: solo arriba de la losa (sin pata)
+box(LAV_D, LAV_H, 0.05, lx, 0, 1.05, M.cement);            // muro final: único apoyo hasta el piso
+box(0.05, LAV_H - 0.60, 0.60, lx, 0.60, 0.45, M.cement);    // borde del frente de la poza
 label('Repisa 40 · al nivel de la poza', lx + 0.25, 0.98, 0.20);
 label('Lavadero de cemento · 110 × 50 × 87', lx + 0.25, 1.05, 0.75);
 
@@ -638,12 +637,10 @@ function wrapTile(w, h, d, x, y, z) {
   lavTiles.push(tileBox(w + 0.02, h + 0.02, d + 0.02, x - 0.01, Math.max(0, y - 0.01), z - 0.01, M.lavGloss));
 }
 wrapTile(LAV_D, 0.05, 0.40, lx, LAV_H - 0.05, 0);
-wrapTile(LAV_D, 0.05, 0.40, lx, 0.30, 0);
-wrapTile(LAV_D, LAV_H, 0.05, lx, 0, 0.40);
+wrapTile(LAV_D, 0.05, 1.05, lx, 0.55, 0);
+wrapTile(LAV_D, LAV_H - 0.60, 0.05, lx, 0.60, 0.40);
 wrapTile(LAV_D, LAV_H, 0.05, lx, 0, 1.05);
-wrapTile(LAV_D, 0.05, 0.60, lx, 0.55, 0.45);
-wrapTile(0.05, LAV_H - 0.55, 0.60, lx, 0.55, 0.45);
-label('Lavadero forrado en porcelanato brillante', lx + 0.25, 1.12, 0.95);
+wrapTile(0.05, LAV_H - 0.60, 0.60, lx, 0.60, 0.45);
 
 // Piso (opciones en el menú). La textura cubre 2×2 piezas de 45 cm = 0.90 m.
 M.floorTile = new THREE.MeshStandardMaterial({roughness: 0.55, envMap: envTex});
@@ -986,7 +983,7 @@ eqGroup('cesto');
 // Detergentes y suavizante en las repisas del lavadero
 eqGroup('detergentes');
 {
-  const top = LAV_H + 0.012, low = 0.35 + 0.012;
+  const top = LAV_H + 0.012, low = 0.60 + 0.012;
   mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.26, 20), mat(0x2f6fb4, 0.35), lx + 0.12, top + 0.13, 0.12);
   mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.04, 14), mat(0xffffff, 0.4), lx + 0.12, top + 0.28, 0.12);
   box(0.10, 0.22, 0.07, lx + 0.22, top, 0.24, mat(0xf3f0ea, 0.4));
@@ -1065,7 +1062,7 @@ eqGroup('sansevieria');
 // Helecho en la repisa de abajo del lavadero
 eqGroup('helecho');
 {
-  const fx = lx + 0.07, fz = 0.345, fy = 0.36 + 0.012, fern = mat(0x4f8f3f, 0.7);
+  const fx = lx + 0.07, fz = 0.345, fy = 0.60 + 0.012, fern = mat(0x4f8f3f, 0.7);
   mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.08, 18), mat(0x1d1d1d, 0.6), fx, fy + 0.04, fz);
   for (let i = 0; i < 14; i++) {                                        // frondas que se arquean hacia afuera
     const a = i / 14 * Math.PI * 2, len = 0.14 + pr() * 0.06;

@@ -83,7 +83,7 @@ ol.notes li{margin-bottom:8px}
 <div class="grid2">
   <div class="card">
     <svg id="plan" viewBox="-22 -24 156 104"></svg>
-    <div class="cap"><b>Vista desde arriba.</b> Arriba está la pared 2. Largo total 110, fondo 50.</div>
+    <div class="cap"><b>Vista desde arriba.</b> Arriba está la pared 2. Largo total 110, fondo 50. El muro de 5 entre la repisa y la poza va solo encima de la losa.</div>
   </div>
   <div class="card">
     <svg id="cut" viewBox="-40 -8 120 150"></svg>
@@ -96,19 +96,20 @@ ol.notes li{margin-bottom:8px}
   <tr><td>Largo total (desde la pared 1)</td><td class="big">110</td></tr>
   <tr><td>Fondo (desde la pared 2)</td><td class="big">50</td></tr>
   <tr><td>Altura total (borde de la poza y repisa de arriba)</td><td class="big">87</td></tr>
-  <tr><td>Repisa (pegada a la pared 1)</td><td>40 de ancho · repisa de arriba de 82 a 87 · repisa de abajo de 30 a 35</td></tr>
-  <tr><td>Muro entre repisa y poza</td><td>5 de grosor, de 40 a 45 · alto 87</td></tr>
-  <tr><td>Poza (por dentro)</td><td>60 de largo (de 45 a 105) · 45 de ancho · 27 de hondo</td></tr>
-  <tr><td>Fondo de la poza</td><td>losa de 5, de 55 a 60 de altura · con caída hacia el desagüe</td></tr>
-  <tr><td>Borde del frente de la poza</td><td>5 de grosor</td></tr>
-  <tr><td>Muro final (lado de la lavadora)</td><td>5 de grosor, de 105 a 110 · alto 87</td></tr>
-  <tr><td>Debajo de la poza</td><td>hueco libre de 55 de alto y 60 de ancho</td></tr>
+  <tr><td>Losa de abajo (repisa de abajo + fondo de la poza)</td><td><b>Una sola losa de 5</b>, de 55 a 60 de altura, desde la pared 1 hasta el muro final (105 de largo)</td></tr>
+  <tr><td>Repisa de arriba (pegada a la pared 1)</td><td>40 de ancho · de 82 a 87 · entre las dos repisas quedan 22 libres</td></tr>
+  <tr><td>Muro entre repisa y poza</td><td>5 de grosor, de 40 a 45 · <b>solo de 60 a 87</b>, encima de la losa (no baja al piso)</td></tr>
+  <tr><td>Poza (por dentro)</td><td>60 de largo (de 45 a 105) · 45 de ancho · 27 de hondo · fondo con caída hacia el desagüe</td></tr>
+  <tr><td>Borde del frente de la poza</td><td>5 de grosor, de 60 a 87</td></tr>
+  <tr><td>Muro final (lado de la lavadora)</td><td>5 de grosor, de 105 a 110 · alto 87 · <b>es la única pata</b></td></tr>
+  <tr><td>Debajo de la losa</td><td>hueco libre de 55 de alto en todo el largo (sin pata a la izquierda)</td></tr>
 </table>
 </div>
 
 <h2>5 · Notas para el maestro</h2>
 <div class="card">
 <ol class="notes">
+  <li><b>Sin pata a la izquierda:</b> la losa de abajo (55 a 60) se apoya solo en el muro final y en las paredes. Debe ir <b>empotrada en la pared 1 y en la pared 2, con fierro</b>, para que no se cuelgue con el peso de la poza llena.</li>
   <li><b>Son medidas terminadas, con porcelanato.</b> El lavadero va forrado por completo en porcelanato brillante. En cada cara que se forre, el casco de cemento va unos <b>1.5 cm más adentro</b> (porcelanato + pegamento). Ejemplo: para que termine en 87 de alto, el cemento llega a ~85.5.</li>
   <li><b>Si el piso todavía no está puesto</b>, sumar unos <b>2 cm</b> a todas las alturas (lo que sube el piso con su pegamento).</li>
   <li><b>Puntos de agua:</b> dejar la boca saliendo unos <b>1.5 cm</b> del tarrajeo para que quede a ras del porcelanato. Los dos puntos de agua van a la <b>misma altura (115)</b>.</li>
@@ -206,12 +207,14 @@ function dimV(s, x, y1, y2, label, size = 4, side = -1) {
   text(s, 144, Y(39), '(carga superior)', 3.2, {'text-anchor': 'middle', fill: '#899'});
   // lavadero
   const g = '#c9c4bb';
-  rect(s, 0, Y(87), 40, 5, g); rect(s, 0, Y(35), 40, 5, g);              // repisas
-  rect(s, 40, Y(87), 5, 87, g); rect(s, 105, Y(87), 5, 87, g);            // muros
-  rect(s, 45, Y(87), 60, 32, g);                                          // borde de la poza
-  text(s, 75, Y(73), 'poza', 4.5, {'text-anchor': 'middle', 'font-weight': 700});
-  text(s, 75, Y(28), 'hueco libre', 3.6, {'text-anchor': 'middle', fill: '#777'});
-  text(s, 20, Y(60), 'repisa', 3.8, {'text-anchor': 'middle', fill: '#555'});
+  rect(s, 0, Y(87), 40, 5, g);                                            // repisa de arriba
+  rect(s, 0, Y(60), 105, 5, g);                                           // losa: repisa de abajo + fondo de la poza
+  rect(s, 40, Y(87), 5, 27, g);                                           // muro entre repisa y poza (solo arriba)
+  rect(s, 105, Y(87), 5, 87, g);                                          // muro final: único apoyo
+  rect(s, 45, Y(87), 60, 27, g);                                          // borde de la poza
+  text(s, 75, Y(76), 'poza', 4.5, {'text-anchor': 'middle', 'font-weight': 700});
+  text(s, 20, Y(73), 'repisa', 3.8, {'text-anchor': 'middle', fill: '#555'});
+  text(s, 52, Y(30), 'hueco libre (sin pata a la izquierda)', 3.6, {'text-anchor': 'middle', fill: '#777'});
   // bajante en L (opción A)
   el(s, 'polyline', {points: `7,${Y(272)} 7,${Y(138)} 62,${Y(138)} 62,${Y(126)}`, fill: 'none', stroke: '#7a9cc0', 'stroke-width': 1.6, 'stroke-dasharray': '3 1.5'});
   text(s, 9, Y(141), 'bajante de lluvia 3" (techo A)', 3.2, {fill: '#5a7da3'});
@@ -225,9 +228,9 @@ function dimV(s, x, y1, y2, label, size = 4, side = -1) {
     text(s, p.x + 6, cy - 4.7, p.n, 4, {'text-anchor': 'middle', fill: '#fff', 'font-weight': 700});
   }
   // cotas: alturas a la izquierda
-  const hs = [[0, 30], [30, 35], [35, 55], [55, 60], [60, 87], [87, 115], [115, 180], [180, 260], [260, 272]];
+  const hs = [[0, 55], [55, 60], [60, 87], [87, 115], [115, 180], [180, 260], [260, 272]];
   for (const [a, b] of hs) dimV(s, -8, Y(b), Y(a), '', 4);
-  for (const h of [0, 30, 35, 55, 60, 65, 87, 115, 125, 180, 260, 272]) {
+  for (const h of [0, 55, 60, 65, 82, 87, 115, 125, 180, 260, 272]) {
     text(s, -12, Y(h) + 1.3, h, 3.6, {'text-anchor': 'end', fill: '#8a5a32', 'font-weight': 700});
     line(s, -10, Y(h), 0, Y(h), '#8a5a32', 0.2, {'stroke-dasharray': '1 1'});
   }
