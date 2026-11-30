@@ -97,10 +97,18 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
     </details>
 
     <details open>
-      <summary><span class="ico">▦</span>Porcelanato<span class="val" id="vTile"></span></summary>
+      <summary><span class="ico">▦</span>Paredes<span class="val" id="vTile"></span></summary>
       <div class="pane">
         <div class="tiles" id="tileList"></div>
-        <div class="hint">60 × 60. Brillante en la pared 2, junto al lavadero y en el lavadero (hasta 1.80). Mate en el resto (hasta 1.28).</div>
+        <div class="hint">Porcelanato 60 × 60. Brillante en la pared 2, junto al lavadero y en el lavadero (hasta 1.80). Mate en el resto (hasta 1.28).</div>
+      </div>
+    </details>
+
+    <details open>
+      <summary><span class="ico">▤</span>Piso<span class="val" id="vFloor"></span></summary>
+      <div class="pane">
+        <div class="tiles" id="floorList"></div>
+        <div class="hint">Las juntas arrancan en la esquina de las paredes 1 y 4. El sumidero lleva rejilla de acero.</div>
       </div>
     </details>
 
@@ -307,8 +315,67 @@ function tileTexture(o) {
   t.anisotropy = 8;
   return t;
 }
+// ===== Opciones de piso =====
+const FLOOR_OPTIONS = [
+  {id: 'obra', name: 'Contrapiso', note: 'Sin acabado (obra)'},
+  {id: 'mollendo', name: 'Mollendo Mix', note: '45 × 45 · canto rodado', size: 0.45, seed: 91,
+   bg: '#e2e0dc', grout: '#cfccc6',
+   // colores de piedra y su peso: blanco, grises, marrones, terracota, beige, arena con puntitos
+   stones: [['#f1f0ec', 24], ['#8f8d89', 9], ['#6d6a66', 7], ['#7c6b5c', 13], ['#9b8673', 8],
+            ['#a65a2e', 13], ['#cdbda6', 10], ['#d6ad74', 16, 'speckle']]},
+];
+
+// Piso de canto rodado: piedritas irregulares con brillo, sobre fragua clara. Cubre 2×2 piezas.
+function pebbleTexture(o) {
+  const S = 1024, P = 512;
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d');
+  let seed = o.seed;
+  const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const total = o.stones.reduce((a, s) => a + s[1], 0);
+  const pick = () => { let v = r() * total; for (const s of o.stones) { if ((v -= s[1]) < 0) return s; } return o.stones[0]; };
+  g.fillStyle = o.bg; g.fillRect(0, 0, S, S);
+  for (let ty = 0; ty < 2; ty++) for (let tx = 0; tx < 2; tx++) {
+    const ox = tx * P, oy = ty * P;
+    g.save(); g.beginPath(); g.rect(ox + 3, oy + 3, P - 6, P - 6); g.clip();
+    const step = 19;
+    for (let gy = 0; gy < P + step; gy += step) for (let gx = 0; gx < P + step; gx += step) {
+      const cx = ox + gx + (gy / step % 2) * step / 2 + (r() - 0.5) * 6, cy = oy + gy + (r() - 0.5) * 6;
+      const rx = 8.5 + r() * 4, ry = 7 + r() * 3.5, rot = r() * Math.PI;
+      const [col, , kind] = pick();
+      g.beginPath();                                       // contorno irregular de la piedra
+      for (let k = 0; k <= 9; k++) {
+        const a = k / 9 * Math.PI * 2, j = 0.85 + r() * 0.25;
+        const px = Math.cos(a) * rx * j, py = Math.sin(a) * ry * j;
+        const X = cx + px * Math.cos(rot) - py * Math.sin(rot), Y = cy + px * Math.sin(rot) + py * Math.cos(rot);
+        k ? g.lineTo(X, Y) : g.moveTo(X, Y);
+      }
+      g.closePath();
+      g.fillStyle = col; g.fill();
+      g.strokeStyle = 'rgba(60,50,40,.22)'; g.lineWidth = 1.2; g.stroke();
+      if (kind === 'speckle') {                            // piedra tipo arena con puntitos
+        for (let d = 0; d < 14; d++) {
+          g.fillStyle = r() < 0.5 ? 'rgba(150,105,50,.6)' : 'rgba(255,245,225,.7)';
+          g.fillRect(cx + (r() - 0.5) * rx * 1.4, cy + (r() - 0.5) * ry * 1.4, 1.5, 1.5);
+        }
+      }
+      g.fillStyle = 'rgba(255,255,255,.28)';               // brillo de la piedra
+      g.beginPath(); g.ellipse(cx - rx * 0.3, cy - ry * 0.35, rx * 0.35, ry * 0.22, rot, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+  }
+  g.fillStyle = o.grout;
+  for (let i = 0; i <= 2; i++) { g.fillRect(i * P - 2, 0, 4, S); g.fillRect(0, i * P - 2, S, 4); }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 8;
+  return t;
+}
+
 const tileCache = {};
 window.tileCache = tileCache;   // para revisar las texturas desde la consola
+const getFloor = id => tileCache['f_' + id] || (tileCache['f_' + id] = pebbleTexture(FLOOR_OPTIONS.find(o => o.id === id)));
 const getTile = id => tileCache[id] || (tileCache[id] = tileTexture(TILE_OPTIONS.find(o => o.id === id)));
 const marble = getTile('perla');
 const envTex = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
@@ -365,7 +432,7 @@ function box(w, h, d, x, y, z, mat, cast = true) {
 }
 // Pieza de enchape: UVs en coordenadas reales para que las juntas de 60 cm calcen entre paredes.
 // Las juntas horizontales arrancan a 8 cm del piso (tira cortada abajo) → 0.08, 0.68, 1.28, 1.88.
-function tileBox(w, h, d, x, y, z, mat) {
+function tileBox(w, h, d, x, y, z, mat, mod = 1.2, voff = 0.08) {
   const geo = new THREE.BoxGeometry(w, h, d);
   const cx = x + w / 2, cy = y + h / 2, cz = z + d / 2;
   const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
@@ -374,9 +441,9 @@ function tileBox(w, h, d, x, y, z, mat) {
     const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));
     let u, v;
     if (ay >= ax && ay >= az) { u = wx; v = wz; }
-    else if (ax >= az) { u = wz; v = wy - 0.08; }
-    else { u = wx; v = wy - 0.08; }
-    uv.setXY(i, u / 1.2, v / 1.2);
+    else if (ax >= az) { u = wz; v = wy - voff; }
+    else { u = wx; v = wy - voff; }
+    uv.setXY(i, u / mod, v / mod);
   }
   uv.needsUpdate = true;
   const m = new THREE.Mesh(geo, mat);
@@ -521,6 +588,18 @@ wrapTile(LAV_D, 0.05, 0.60, lx, 0.55, 0.45);
 wrapTile(0.05, LAV_H - 0.55, 0.60, lx, 0.55, 0.45);
 label('Lavadero forrado en porcelanato brillante', lx + 0.25, 1.12, 0.95);
 
+// Piso (opciones en el menú). La textura cubre 2×2 piezas de 45 cm = 0.90 m.
+M.floorTile = new THREE.MeshStandardMaterial({roughness: 0.55, envMap: envTex});
+envMats.push(M.floorTile);
+const floorTile = tileBox(W, 0.012, D, 0, 0, 0, M.floorTile, 0.90, 0);
+// Rejilla de acero del sumidero (queda sobre el piso terminado)
+const grate = new THREE.Mesh(new THREE.CircleGeometry(0.055, 28), M.metal);
+grate.rotation.x = -Math.PI / 2; grate.position.set(W / 2, 0.014, D / 2);
+acab.add(grate);
+const grateHole = new THREE.Mesh(new THREE.RingGeometry(0.012, 0.045, 28), M.dark);
+grateHole.rotation.x = -Math.PI / 2; grateHole.position.set(W / 2, 0.015, D / 2);
+acab.add(grateHole);
+
 // Forro del alero: machihembrado tono madera
 box(ALERO, 0.012, D, 0, H - 0.092, 0, M.plank);
 label('Alero forrado en madera', ALERO / 2, H - 0.4, 0.5);
@@ -594,7 +673,7 @@ box(RW, 0.10, 0.12, RX, B_FRONT - 0.17, D - 0.12, M.wood);
 label('Canaleta al frente', RX + RW / 2, B_FRONT - 0.3, D - 0.1);
 const bx = W - 0.12, bzz = D - 0.12, btop = B_FRONT - 0.15;
 cyl(0.04, btop - 0.10, 'y', bx, (btop + 0.10) / 2, bzz, M.pvc);
-box(0.16, 0.006, 0.16, bx - 0.08, 0, bzz - 0.08, M.dark, false);
+box(0.16, 0.006, 0.16, bx - 0.08, 0.012, bzz - 0.08, M.dark, false);
 label('Bajante → sumidero nuevo en la esquina', bx - 0.1, 1.9, bzz);
 
 opt = null;
@@ -635,7 +714,7 @@ function setTile(id) {
   const tex = getTile(id);
   M.tileGloss.map = M.tileMate.map = tex;
   M.tileGloss.needsUpdate = M.tileMate.needsUpdate = true;
-  document.querySelectorAll('.tile').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  document.querySelectorAll('#tileList .tile').forEach(b => b.classList.toggle('on', b.dataset.id === id));
   $('vTile').textContent = TILE_OPTIONS.find(o => o.id === id).name;
 }
 TILE_OPTIONS.forEach(o => {
@@ -656,6 +735,36 @@ TILE_OPTIONS.forEach(o => {
   $('tileList').append(b);
   // Miniatura: se dibuja después de la primera carga para no demorarla
   setTimeout(() => cv.getContext('2d').drawImage(getTile(o.id).image, 0, 0, 512, 512, 0, 0, 92, 92), 400);
+});
+
+// Selector de piso
+let floorId = 'mollendo';
+function setFloor(id) {
+  floorId = id;
+  floorTile.visible = id !== 'obra';
+  if (id !== 'obra') { M.floorTile.map = getFloor(id); M.floorTile.needsUpdate = true; }
+  document.querySelectorAll('#floorList .tile').forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  $('vFloor').textContent = FLOOR_OPTIONS.find(o => o.id === id).name;
+}
+FLOOR_OPTIONS.forEach(o => {
+  const b = document.createElement('button');
+  b.className = 'tile'; b.dataset.id = o.id;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 92;
+  b.append(cv);
+  const txt = document.createElement('div');
+  txt.innerHTML = `<b>${o.name}</b><span>${o.note}</span>`;
+  b.append(txt);
+  b.onclick = () => {
+    if (o.id === floorId) return;
+    if (o.id !== 'obra' && !tileCache['f_' + o.id]) {
+      showLoader('Aplicando ' + o.name + '…');
+      setTimeout(() => { setFloor(o.id); requestAnimationFrame(() => requestAnimationFrame(hideLoader)); }, 30);
+    } else setFloor(o.id);
+  };
+  $('floorList').append(b);
+  const ctx = cv.getContext('2d');
+  if (o.id === 'obra') { ctx.fillStyle = '#e9e7e2'; ctx.fillRect(0, 0, 92, 92); }
+  else setTimeout(() => ctx.drawImage(getFloor(o.id).image, 0, 0, 512, 512, 0, 0, 92, 92), 400);
 });
 
 function setView(pos, tgt) { camera.position.set(...pos); orbit.target.set(...tgt); orbit.update(); }
@@ -802,6 +911,7 @@ viewDoor();                                   // arranca mirando el interior des
 setMode('orbit');
 setRoofOpt('A');
 setTile('perla');
+setFloor('mollendo');
 applyLighting();
 tick();
 </script>
