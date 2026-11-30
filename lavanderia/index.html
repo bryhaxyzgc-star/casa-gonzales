@@ -337,10 +337,10 @@ function buildRoof(parent, backY, frontY) {
   return slide;
 }
 
-// ---- Opción A: techo a 2.72 con caída al fondo, bajante en L a la poza ----
+// ---- Opción A: techo recto a 2.72, bajante en L a la poza ----
 const roofA = new THREE.Group(); acab.add(roofA);
 opt = 'A';
-const slideA = buildRoof(roofA, ROOF_BACK, ROOF_FRONT);
+const slideA = buildRoof(roofA, H, H);   // recto, a la altura del alero
 box(RW, 0.10, 0.12, RX, ROOF_BACK - 0.12, 0, M.wood);
 label('Canaleta', RX + RW / 2, ROOF_BACK - 0.25, 0.08);
 const px = W - 0.06, pz = 0.07, top = ROOF_BACK - 0.10, elbowY = 1.38, endZ = 0.62;
