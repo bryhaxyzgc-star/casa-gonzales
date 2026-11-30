@@ -371,6 +371,11 @@ const FLOOR_OPTIONS = [
    // colores de piedra y su peso: blanco, grises, marrones, terracota, beige, arena con puntitos
    stones: [['#f1f0ec', 24], ['#8f8d89', 9], ['#6d6a66', 7], ['#7c6b5c', 13], ['#9b8673', 8],
             ['#a65a2e', 13], ['#cdbda6', 10], ['#d6ad74', 16, 'speckle']]},
+  {id: 'piedrario', name: 'Piedra Río Color', note: '45 × 45 · San Lorenzo · mate', size: 0.45, seed: 37,
+   bg: '#8d8984', grout: '#7d7975', step: 36, rx: [17, 5], ry: [13, 4], shine: 0.08, sand: true, rough: 0.85,
+   // grises oscuros dominan; blancos, naranja y marrón veteado salpicados
+   stones: [['#4a4a4c', 20], ['#5d5d60', 14], ['#36383a', 9], ['#6e716c', 7, 'vein'], ['#ece9e2', 15],
+            ['#c99363', 12], ['#5a3f30', 9, 'vein'], ['#8a7f73', 6], ['#bfb8ad', 5]]},
 ];
 
 // Piso de canto rodado: piedritas irregulares con brillo, sobre fragua clara. Cubre 2×2 piezas.
@@ -386,10 +391,14 @@ function pebbleTexture(o) {
   for (let ty = 0; ty < 2; ty++) for (let tx = 0; tx < 2; tx++) {
     const ox = tx * P, oy = ty * P;
     g.save(); g.beginPath(); g.rect(ox + 3, oy + 3, P - 6, P - 6); g.clip();
-    const step = 19;
+    if (o.sand) for (let d = 0; d < 2500; d++) {          // fragua de cemento con grano
+      g.fillStyle = r() < 0.5 ? 'rgba(60,55,50,.25)' : 'rgba(220,215,205,.25)';
+      g.fillRect(ox + r() * P, oy + r() * P, 1.5, 1.5);
+    }
+    const step = o.step || 19, RX = o.rx || [8.5, 4], RY = o.ry || [7, 3.5];
     for (let gy = 0; gy < P + step; gy += step) for (let gx = 0; gx < P + step; gx += step) {
       const cx = ox + gx + (gy / step % 2) * step / 2 + (r() - 0.5) * 6, cy = oy + gy + (r() - 0.5) * 6;
-      const rx = 8.5 + r() * 4, ry = 7 + r() * 3.5, rot = r() * Math.PI;
+      const rx = RX[0] + r() * RX[1], ry = RY[0] + r() * RY[1], rot = r() * Math.PI;
       const [col, , kind] = pick();
       g.beginPath();                                       // contorno irregular de la piedra
       for (let k = 0; k <= 9; k++) {
@@ -407,7 +416,15 @@ function pebbleTexture(o) {
           g.fillRect(cx + (r() - 0.5) * rx * 1.4, cy + (r() - 0.5) * ry * 1.4, 1.5, 1.5);
         }
       }
-      g.fillStyle = 'rgba(255,255,255,.28)';               // brillo de la piedra
+      if (kind === 'vein') {                               // vetas blancas (mármol)
+        g.save(); g.clip(); g.strokeStyle = 'rgba(240,235,225,.6)'; g.lineWidth = 0.8;
+        for (let v = 0; v < 2; v++) {
+          g.beginPath(); g.moveTo(cx - rx + r() * 4, cy + (r() - 0.5) * ry * 1.6);
+          g.quadraticCurveTo(cx + (r() - 0.5) * rx, cy + (r() - 0.5) * ry, cx + rx, cy + (r() - 0.5) * ry * 1.6); g.stroke();
+        }
+        g.restore();
+      }
+      g.fillStyle = 'rgba(255,255,255,' + (o.shine ?? 0.28) + ')';   // brillo de la piedra
       g.beginPath(); g.ellipse(cx - rx * 0.3, cy - ry * 0.35, rx * 0.35, ry * 0.22, rot, 0, Math.PI * 2); g.fill();
     }
     g.restore();
@@ -1191,7 +1208,7 @@ let floorId = 'mollendo';
 function setFloor(id) {
   floorId = id;
   floorTile.visible = id !== 'obra';
-  if (id !== 'obra') { M.floorTile.map = getFloor(id); M.floorTile.needsUpdate = true; }
+  if (id !== 'obra') { M.floorTile.map = getFloor(id); M.floorTile.roughness = FLOOR_OPTIONS.find(o => o.id === id).rough ?? 0.55; M.floorTile.needsUpdate = true; }
   document.querySelectorAll('#floorList .tile').forEach(b => b.classList.toggle('on', b.dataset.id === id));
   $('vFloor').textContent = FLOOR_OPTIONS.find(o => o.id === id).name;
   save();
