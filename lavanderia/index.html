@@ -392,6 +392,18 @@ label('Porcelanato brillante · hasta 1.80', W - 0.05, 1.72, 1.85);
 label('Porcelanato mate · hasta 1.28', 0.05, 1.16, 0.55);
 label('Tope del murete forrado hasta el eje', 1.95, MURETE_H + 0.06, D + 0.02);
 
+// Lavadero forrado por completo en porcelanato brillante (repisas, muros, poza y borde)
+function wrapTile(w, h, d, x, y, z) {
+  tileBox(w + 0.02, h + 0.02, d + 0.02, x - 0.01, Math.max(0, y - 0.01), z - 0.01, M.tileGloss);
+}
+wrapTile(LAV_D, 0.05, 0.40, lx, 0.75, 0);
+wrapTile(LAV_D, 0.05, 0.40, lx, 0.30, 0);
+wrapTile(LAV_D, LAV_H, 0.05, lx, 0, 0.40);
+wrapTile(LAV_D, LAV_H, 0.05, lx, 0, 1.05);
+wrapTile(LAV_D, 0.05, 0.60, lx, 0.55, 0.45);
+wrapTile(0.05, LAV_H - 0.55, 0.60, lx, 0.55, 0.45);
+label('Lavadero forrado en porcelanato brillante', lx + 0.25, 1.12, 0.95);
+
 // Forro del alero: machihembrado tono madera
 box(ALERO, 0.012, D, 0, H - 0.092, 0, M.plank);
 label('Alero forrado en madera', ALERO / 2, H - 0.4, 0.5);
