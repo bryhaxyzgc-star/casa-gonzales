@@ -66,7 +66,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
 
   <section>
     <h2>Opciones</h2>
-    <div class="row on" id="tLabels"><span>Etiquetas</span><span class="sw"></span></div>
+    <div class="row" id="tLabels"><span>Etiquetas</span><span class="sw"></span></div>
     <div class="row on" id="tQuality"><span>Calidad alta <small>sombras</small></span><span class="sw"></span></div>
   </section>
 </aside>
@@ -99,6 +99,8 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;   // respuesta de luz tipo cámara fotográfica
+renderer.toneMappingExposure = 1.1;
 document.body.appendChild(renderer.domElement);
 
 const labelRenderer = new CSS2DRenderer();
@@ -119,7 +121,8 @@ const sun = new THREE.DirectionalLight(0xffffff, 2.2);
 sun.position.set(2.2, 7, 1.4);
 sun.target.position.set(W / 2, 0, D / 2);
 sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.radius = 4;
 Object.assign(sun.shadow.camera, {left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 15});
 sun.shadow.bias = -0.0008;
 scene.add(sun, sun.target);
@@ -170,14 +173,14 @@ function marbleTexture() {
   for (let ty = 0; ty < 2; ty++) for (let tx = 0; tx < 2; tx++) {
     const ox = tx * P, oy = ty * P;
     g.save(); g.beginPath(); g.rect(ox, oy, P, P); g.clip();
-    g.fillStyle = '#e4e5e9'; g.fillRect(ox, oy, P, P);
-    for (let i = 0; i < 14; i++) {
-      const x = ox + r() * P, y = oy + r() * P, rad = 60 + r() * 200;
+    g.fillStyle = '#f1f2f5'; g.fillRect(ox, oy, P, P);
+    for (let i = 0; i < 12; i++) {
+      const x = ox + r() * P, y = oy + r() * P, rad = 80 + r() * 220;
       const gr = g.createRadialGradient(x, y, 0, x, y, rad);
-      gr.addColorStop(0, 'rgba(196,199,206,.45)'); gr.addColorStop(1, 'rgba(196,199,206,0)');
+      gr.addColorStop(0, 'rgba(208,211,218,.28)'); gr.addColorStop(1, 'rgba(208,211,218,0)');
       g.fillStyle = gr; g.fillRect(ox, oy, P, P);
     }
-    for (const [n, col, w] of [[4, 'rgba(250,250,252,.9)', 3.5], [7, 'rgba(165,168,176,.5)', 1.1]]) {
+    for (const [n, col, w] of [[3, 'rgba(255,255,255,.85)', 2.6], [6, 'rgba(178,181,189,.32)', 0.8]]) {
       for (let k = 0; k < n; k++) {
         let x = ox - 30 + r() * 60, y = oy + 150 + r() * 360;
         g.strokeStyle = col; g.lineWidth = w * (0.5 + r());
@@ -186,10 +189,10 @@ function marbleTexture() {
         g.stroke();
       }
     }
-    for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(90,90,95,.6)'; g.fillRect(ox + r() * P, oy + r() * P, 3, 3); }
+    for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(110,110,116,.45)'; g.fillRect(ox + r() * P, oy + r() * P, 2, 2); }
     g.restore();
   }
-  g.fillStyle = '#b9bbc1';                                   // juntas de ~2 mm
+  g.fillStyle = '#cfd1d6';                                   // juntas de ~2 mm, fragua gris perla
   for (let i = 0; i <= 2; i++) { g.fillRect(i * P - 1.5, 0, 3, S); g.fillRect(0, i * P - 1.5, S, 3); }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -202,8 +205,9 @@ const envTex = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(
 
 // Materiales
 const M = {
-  tileGloss: new THREE.MeshStandardMaterial({map: marble, roughness: 0.12, envMap: envTex, envMapIntensity: 0.35}),
-  tileMate:  new THREE.MeshStandardMaterial({map: marble, roughness: 0.75}),
+  // Brillante: base pulida con capa de laca (clearcoat) que refleja el entorno
+  tileGloss: new THREE.MeshPhysicalMaterial({map: marble, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08, envMap: envTex, envMapIntensity: 0.5}),
+  tileMate:  new THREE.MeshStandardMaterial({map: marble, roughness: 0.85}),
   white:  new THREE.MeshStandardMaterial({color: 0xf5f5f2, roughness: 0.92}),
   floor:  new THREE.MeshStandardMaterial({color: 0xe9e7e2, roughness: 0.95}),
   cement: new THREE.MeshStandardMaterial({color: 0x9c978e, roughness: 1}),
@@ -218,6 +222,9 @@ const M = {
   glass:  new THREE.MeshStandardMaterial({color: 0xbcd8e6, transparent: true, opacity: 0.3, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false}),
 };
 M.wood.userData.grain = M.plank.userData.grain = true;
+// Luz ambiental rebotada (entorno) en los materiales opacos; su intensidad cambia con día/noche
+const envMats = [M.white, M.floor, M.cement, M.wood, M.plank, M.tileMate, M.pvc, M.metal];
+envMats.forEach(m => { m.envMap = envTex; });
 
 // UVs en metros: la veta sigue el lado más largo de cada pieza (0.6 m por repetición de textura)
 function grainUV(geo, dims) {
@@ -544,7 +551,7 @@ $('vTop').onclick = () => { if (walk.isLocked) walk.unlock(); viewTop(); };
 $('vAll').onclick = () => { if (walk.isLocked) walk.unlock(); viewOverview(); };
 
 // Estado
-let showLabels = true, acabOn = true, roofOpen = false, isDay = true, lightsOn = true, high = true, roofOpt = 'A';
+let showLabels = false, acabOn = true, roofOpen = false, isDay = true, lightsOn = true, high = true, roofOpt = 'A';
 
 function refreshLabels() {
   labels.forEach(l => l.visible = showLabels &&
@@ -563,9 +570,13 @@ $('bRoofB').onclick = () => setRoofOpt('B');
 function applyLighting() {
   const covered = acabOn && !roofOpen;
   scene.background.set(isDay ? 0xcfe2f0 : 0x0e1626);
-  hemi.intensity = (isDay ? 1.6 : 0.12) * (covered ? 0.8 : 1);
+  hemi.intensity = (isDay ? 1.0 : 0.1) * (covered ? 0.85 : 1);
   hemi.color.set(isDay ? 0xffffff : 0x8fa3c7);
   sun.intensity = (isDay ? 2.2 : 0.15) * (covered ? 0.5 : 1);
+  // Reflejos y luz rebotada: fuertes de día, casi nulos de noche (solo lo que dan las luminarias)
+  const amb = isDay ? (covered ? 0.45 : 0.55) : (lightsOn ? 0.06 : 0.015);
+  envMats.forEach(m => { m.envMapIntensity = amb; });
+  M.tileGloss.envMapIntensity = isDay ? 0.55 : (lightsOn ? 0.08 : 0.02);
   sun.color.set(isDay ? 0xffffff : 0x9fb4dd);
   bulb.visible = ceilBulb.visible = lightsOn;
   M.lamp.emissiveIntensity = lightsOn ? (isDay ? 0.8 : 1.6) : 0;
