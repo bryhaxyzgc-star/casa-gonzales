@@ -28,6 +28,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
 #menu .hint{font-size:11.5px;color:var(--muted);line-height:1.45;margin:6px 0 4px}
 .row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;font-size:14px;cursor:pointer;user-select:none}
 .row.dis{opacity:.45;cursor:default}
+#equipList.dis{opacity:.45;pointer-events:none}
 .row small{color:var(--muted);font-size:11px;margin-left:6px}
 .sw{position:relative;width:38px;height:22px;flex:0 0 38px;border-radius:11px;background:#d4cfc6;transition:background .2s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
@@ -83,7 +84,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
       <div class="pane">
         <div class="row dis on"><span>Obra <small>siempre visible</small></span><span class="sw"></span></div>
         <div class="row on" id="tAcab"><span>Acabados</span><span class="sw"></span></div>
-        <div class="row dis" id="tEquip"><span>Equipamiento <small>pronto</small></span><span class="sw"></span></div>
+        <div class="row on" id="tEquip"><span>Equipamiento</span><span class="sw"></span></div>
       </div>
     </details>
 
@@ -125,6 +126,14 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
       <div class="pane">
         <div class="tiles" id="doorList"></div>
         <div class="hint">Serie 62 en aluminio negro con vidrio empavonado. Arriba, sobreluz fija transparente hasta el techo.</div>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="ico">✦</span>Equipamiento<span class="val" id="vEquip"></span></summary>
+      <div class="pane">
+        <div id="equipList"></div>
+        <div class="hint">Accesorios que se compran y se ponen; no son parte de la obra. La ropa solo aparece con el tendedero desplegado.</div>
       </div>
     </details>
 
@@ -890,6 +899,126 @@ box(0.16, 0.006, 0.16, bx - 0.08, 0.012, bzz - 0.08, M.dark, false);
 label('Bajante → sumidero nuevo en la esquina', bx - 0.1, 1.9, bzz);
 
 opt = null;
+
+// ================= EQUIPAMIENTO (cada accesorio se prende y apaga por separado) =================
+const equip = new THREE.Group(); scene.add(equip);
+const EQ_ITEMS = [
+  {id: 'lavadora', name: 'Lavadora', note: 'carga frontal 60 × 60'},
+  {id: 'griferia', name: 'Grifería negra', note: 'caño del lavadero y llave de la lavadora'},
+  {id: 'ropa', name: 'Ropa colgada', note: 'en el tendedero desplegado'},
+  {id: 'cesto', name: 'Cesto de ropa', note: 'mimbre, junto a la pared 1'},
+  {id: 'detergentes', name: 'Detergentes', note: 'en las repisas'},
+  {id: 'planta', name: 'Planta colgante', note: 'sobre la repisa'},
+  {id: 'ganchos', name: 'Barra con ganchos', note: 'escoba, trapeador y recogedor'},
+];
+const EQ = {};
+const eqGroup = id => { const g = new THREE.Group(); equip.add(g); EQ[id] = g; target = g; return g; };
+const mat = (color, rough = 0.8, extra = {}) => new THREE.MeshStandardMaterial({color, roughness: rough, envMap: envTex, ...extra});
+const mesh = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; target.add(o); return o; };
+layer = 'equip';
+
+// Lavadora de carga frontal (frente mirando al centro del patio)
+eqGroup('lavadora');
+{
+  const body = mat(0xf2f3f4, 0.35), gray = mat(0x8c9196, 0.4), darkGlass = mat(0x2a3138, 0.1, {metalness: 0.3});
+  const x0 = W - 0.62, z0 = 1.14;
+  box(0.60, 0.83, 0.60, x0, 0.02, z0, body);
+  box(0.005, 0.07, 0.56, x0 - 0.004, 0.74, z0 + 0.02, gray);                       // panel de control
+  const knob = mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.02, 24), gray, x0 - 0.012, 0.775, z0 + 0.12); knob.rotation.z = Math.PI / 2;
+  const ring = mesh(new THREE.TorusGeometry(0.17, 0.025, 12, 40), gray, x0 - 0.01, 0.42, z0 + 0.30); ring.rotation.y = Math.PI / 2;
+  const door = mesh(new THREE.CircleGeometry(0.155, 40), darkGlass, x0 - 0.012, 0.42, z0 + 0.30); door.rotation.y = -Math.PI / 2;
+  box(0.004, 0.06, 0.18, x0 - 0.004, 0.06, z0 + 0.04, gray);                       // tapa del filtro
+  for (const [dx, dz] of [[0.05, 0.05], [0.55, 0.05], [0.05, 0.55], [0.55, 0.55]]) mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.02, 12), gray, x0 + dx, 0.01, z0 + dz);
+}
+
+// Grifería negra: caño de pared sobre la poza y llave con manguera para la lavadora
+eqGroup('griferia');
+{
+  const blk = M.fixture;
+  const base = mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.03, 20), blk, W - 0.027, 1.15, 0.75); base.rotation.z = Math.PI / 2;
+  const spout = mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.19, 16), blk, W - 0.13, 1.15, 0.75); spout.rotation.z = Math.PI / 2;
+  mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.06, 16), blk, W - 0.22, 1.12, 0.75);           // salida hacia la poza
+  box(0.012, 0.012, 0.07, W - 0.05, 1.175, 0.715, blk);                                           // palanca
+  const valve = mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.05, 16), blk, W - 0.035, 1.15, 1.35); valve.rotation.z = Math.PI / 2;
+  box(0.01, 0.01, 0.05, W - 0.06, 1.165, 1.325, blk);
+  mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.28, 10), mat(0xb9bcc0, 0.35, {metalness: 0.6}), W - 0.06, 1.0, 1.35);  // manguera trenzada
+}
+
+// Ropa colgada en las cuerdas del tendedero (se oculta si el tendedero se pliega)
+eqGroup('ropa');
+{
+  const cloth = c => new THREE.MeshStandardMaterial({color: c, roughness: 1, side: THREE.DoubleSide, envMap: envTex, envMapIntensity: 0.3});
+  const lineZ = k => 0.025 + 0.10 + k * 0.1, lineY = 2.02;
+  const towel = (x, k, w, h, c) => box(w, h, 0.012, x, lineY - h, lineZ(k) - 0.006, cloth(c));
+  const shirt = (x, k, c) => {
+    const m = cloth(c);
+    box(0.40, 0.04, 0.012, x - 0.20, lineY - 0.05, lineZ(k) - 0.006, m);          // hombros en la cuerda
+    box(0.36, 0.52, 0.012, x - 0.18, lineY - 0.57, lineZ(k) - 0.006, m);          // cuerpo
+    box(0.10, 0.20, 0.012, x - 0.28, lineY - 0.25, lineZ(k) - 0.006, m);          // mangas
+    box(0.10, 0.20, 0.012, x + 0.18, lineY - 0.25, lineZ(k) - 0.006, m);
+  };
+  towel(0.62, 1, 0.34, 0.52, 0xe8d8bd);
+  shirt(1.25, 1, 0x8fb2c8);
+  towel(1.54, 1, 0.20, 0.30, 0xffffff);
+  shirt(0.85, 3, 0xffffff);
+  towel(1.25, 3, 0.40, 0.48, 0xc77d63);
+  towel(0.70, 5, 0.18, 0.22, 0x7a8b6f);
+  towel(0.95, 5, 0.18, 0.22, 0x7a8b6f);
+  towel(1.30, 5, 0.36, 0.42, 0xd6dde3);
+}
+
+// Cesto de mimbre con tapa abierta y ropa adentro
+eqGroup('cesto');
+{
+  const wicker = mat(0xb48d5c, 0.95);
+  mesh(new THREE.CylinderGeometry(0.19, 0.16, 0.45, 28, 1, true), wicker, 0.62, 0.225, 0.35).material.side = THREE.DoubleSide;
+  mesh(new THREE.TorusGeometry(0.19, 0.015, 8, 32), wicker, 0.62, 0.45, 0.35).rotation.x = Math.PI / 2;
+  mesh(new THREE.CircleGeometry(0.16, 24), wicker, 0.62, 0.02, 0.35).rotation.x = -Math.PI / 2;
+  mesh(new THREE.SphereGeometry(0.15, 16, 10), mat(0x8fb2c8, 1), 0.60, 0.40, 0.35).scale.set(1, 0.45, 1);
+  mesh(new THREE.SphereGeometry(0.10, 16, 10), mat(0xe8d8bd, 1), 0.68, 0.44, 0.30).scale.set(1, 0.5, 1);
+}
+
+// Detergentes y suavizante en las repisas del lavadero
+eqGroup('detergentes');
+{
+  const top = LAV_H + 0.012, low = 0.35 + 0.012;
+  mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.26, 20), mat(0x2f6fb4, 0.35), lx + 0.12, top + 0.13, 0.12);
+  mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.04, 14), mat(0xffffff, 0.4), lx + 0.12, top + 0.28, 0.12);
+  box(0.10, 0.22, 0.07, lx + 0.22, top, 0.24, mat(0xf3f0ea, 0.4));
+  mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.2, 20), mat(0xb7d7c4, 0.35), lx + 0.36, top + 0.10, 0.12);
+  box(0.30, 0.16, 0.22, lx + 0.10, low, 0.09, mat(0xd9cdb8, 0.9));                // caja organizadora abajo
+}
+
+// Planta colgante (potus) en una maceta sobre la repisa
+eqGroup('planta');
+{
+  const top = LAV_H + 0.012, px = lx + 0.09, pz = 0.30;          // al borde de la repisa, para que los tallos caigan
+  mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.13, 20), mat(0x1d1d1d, 0.6), px, top + 0.065, pz);
+  const leaf = mat(0x3f7d3a, 0.7), leaf2 = mat(0x5b9a46, 0.7);
+  let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 22; i++) {                                       // mata sobre la maceta
+    const a = r() * Math.PI * 2, d = r() * 0.08;
+    mesh(new THREE.SphereGeometry(0.03 + r() * 0.015, 8, 6), i % 2 ? leaf : leaf2, px + Math.cos(a) * d, top + 0.15 + r() * 0.08, pz + Math.sin(a) * d).scale.set(1, 0.5, 1.4);
+  }
+  for (let v = 0; v < 3; v++) for (let j = 0; j < 7; j++) {           // tallos que caen por el borde
+    mesh(new THREE.SphereGeometry(0.024, 8, 6), j % 2 ? leaf : leaf2, px - 0.11 - v * 0.015 - j * 0.004, top + 0.10 - j * 0.07, pz - 0.06 + v * 0.06).scale.set(0.6, 0.5, 1.3);
+  }
+}
+
+// Barra negra con ganchos en la pared 4: escoba, trapeador y recogedor colgados
+eqGroup('ganchos');
+{
+  const blk = M.fixture, handle = mat(0xd8d2c6, 0.5), bristle = mat(0x3a3a3a, 1);
+  box(0.03, 0.03, 0.75, 0.012, 1.55, 0.30, blk);
+  for (const z of [0.40, 0.60, 0.80, 0.98]) box(0.06, 0.012, 0.012, 0.03, 1.535, z, blk);
+  mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.25, 10), handle, 0.07, 0.93, 0.40);                 // escoba
+  box(0.06, 0.08, 0.28, 0.04, 0.27, 0.26, bristle);
+  mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.25, 10), handle, 0.07, 0.93, 0.60);                 // trapeador
+  mesh(new THREE.CylinderGeometry(0.07, 0.04, 0.16, 12), mat(0xe9e5dc, 1), 0.07, 0.24, 0.60);
+  box(0.02, 0.26, 0.24, 0.05, 1.25, 0.86, mat(0x2b2b2b, 0.6));                                        // recogedor
+}
+
+layer = 'obra';
 target = scene; layer = 'obra';
 
 // ================= CONTROLES =================
@@ -1111,9 +1240,8 @@ function applyLighting() {
 
 $('tAcab').onclick = () => {
   acabOn = !acabOn; acab.visible = acabOn; toggleRow('tAcab', acabOn);
-  $('vCapas').textContent = acabOn ? 'Obra + acabados' : 'Solo obra';
   $('tRoof').classList.toggle('dis', !acabOn);
-  refreshLabels(); applyLighting();
+  refreshEquip(); refreshLabels(); applyLighting();
 };
 $('tRoof').onclick = () => act('roof');
 $('bDayOn').onclick = () => { isDay = true; applyLighting(); };
@@ -1126,6 +1254,27 @@ $('tQuality').onclick = () => {
   renderer.setPixelRatio(high ? Math.min(devicePixelRatio, 1.5) : 0.8);
   scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
 };
+
+// ===== Equipamiento: capa completa y cada accesorio por separado =====
+let equipOn = true;
+const eqState = Object.fromEntries(EQ_ITEMS.map(o => [o.id, true]));
+function refreshEquip() {
+  equip.visible = equipOn;
+  toggleRow('tEquip', equipOn);
+  EQ_ITEMS.forEach(o => { EQ[o.id].visible = eqState[o.id]; toggleRow('eq_' + o.id, eqState[o.id]); });
+  const n = EQ_ITEMS.filter(o => eqState[o.id]).length;
+  $('vEquip').textContent = equipOn ? `${n} de ${EQ_ITEMS.length}` : 'Apagado';
+  $('equipList').classList.toggle('dis', !equipOn);
+  $('vCapas').textContent = acabOn ? (equipOn ? 'Todo' : 'Obra + acabados') : (equipOn ? 'Obra + equipos' : 'Solo obra');
+}
+EQ_ITEMS.forEach(o => {
+  const row = document.createElement('div');
+  row.className = 'row'; row.id = 'eq_' + o.id;
+  row.innerHTML = `<span>${o.name} <small>${o.note}</small></span><span class="sw"></span>`;
+  row.onclick = () => { if (!equipOn) return; eqState[o.id] = !eqState[o.id]; refreshEquip(); save(); };
+  $('equipList').append(row);
+});
+$('tEquip').onclick = () => { equipOn = !equipOn; refreshEquip(); save(); };
 
 // ===== Diseño de la puerta =====
 let doorId = 'rama';
@@ -1211,7 +1360,7 @@ function save() {
   if (!ready) return;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({acabOn, roofOpen, roofOpt, isDay, lightsOn, glossOn,
-      showLabels, high, tileId, lavId, floorId, doorId, doorOpen, winOpen, rackOpen}));
+      showLabels, high, tileId, lavId, floorId, doorId, doorOpen, winOpen, rackOpen, equipOn, eqState}));
   } catch {}
 }
 // Guardar después de cualquier toque en el menú
@@ -1224,6 +1373,8 @@ function blocked(x, z) {
   if (z > D + 1.4) return true;
   if (z > D - r && z < D + T + r && x > DOOR_W - r) return true;
   if (acabOn && !doorOpen && z > D - r && z < D + T + r) return true;   // puerta cerrada
+  if (equipOn && eqState.lavadora && x > W - 0.62 - r && z > 1.14 - r && z < 1.74 + r) return true;   // lavadora
+  if (equipOn && eqState.cesto && Math.hypot(x - 0.62, z - 0.35) < 0.19 + r) return true;            // cesto
   if (x > W - LAV_D - r && z < 1.10 + r) return true;
   return false;
 }
@@ -1237,6 +1388,7 @@ function tick() {
   leafPivot.rotation.y += ((doorOpen ? Math.PI / 2 : 0) - leafPivot.rotation.y) * k;   // puerta abre hacia el patio
   winSash.position.x += ((winOpen ? -winTravel : 0) - winSash.position.x) * k;      // hoja corre sobre la fija
   rackArm.rotation.x += ((rackOpen ? 0 : Math.PI / 2) - rackArm.rotation.x) * k;    // brazos se pliegan contra la pared
+  EQ.ropa.visible = eqState.ropa && acabOn && rackOpen && rackArm.rotation.x < 0.05;   // ropa solo con el tendedero abierto
   if (walk.isLocked) {
     const speed = 1.4 * dt;
     const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
@@ -1291,6 +1443,9 @@ leafPivot.rotation.y = doorOpen ? Math.PI / 2 : 0;
 winSash.position.x = winOpen ? -winTravel : 0;
 rackArm.rotation.x = rackOpen ? 0 : Math.PI / 2;
 refreshInt();
+equipOn = saved.equipOn ?? true;
+EQ_ITEMS.forEach(o => { if (saved.eqState && typeof saved.eqState[o.id] === 'boolean') eqState[o.id] = saved.eqState[o.id]; });
+refreshEquip();
 applyLighting();
 refreshLabels();
 ready = true;
