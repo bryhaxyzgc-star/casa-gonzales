@@ -650,6 +650,30 @@ spot.target.position.set(W - 0.35, 0.6, D / 2);
 acab.add(spot, spot.target);
 label('Luminaria lineal LED 60 cm · 4000K', W - 0.15, H - 0.28, D / 2 + 0.1);
 
+// Ventana sobre el murete (pared 3): aluminio negro, del murete al techo, dos hojas correderas.
+// Va en el eje del muro, donde termina el porcelanato del tope del murete.
+M.blackAl = new THREE.MeshStandardMaterial({color: 0x1d1d1d, roughness: 0.4, metalness: 0.5, envMap: envTex});
+envMats.push(M.blackAl);
+{
+  const x0 = DOOR_W, x1 = W, y0 = MURETE_H + E, y1 = H, zc = D + T / 2, pf = 0.045, dep = 0.07;
+  const ww = x1 - x0, wh = y1 - y0;
+  box(ww, pf, dep, x0, y0, zc - dep / 2, M.blackAl);                 // marco: abajo
+  box(ww, pf, dep, x0, y1 - pf, zc - dep / 2, M.blackAl);            // arriba
+  box(pf, wh, dep, x0, y0, zc - dep / 2, M.blackAl);                 // izquierda
+  box(pf, wh, dep, x1 - pf, y0, zc - dep / 2, M.blackAl);            // derecha
+  const sw = (ww - 2 * pf) / 2 + 0.03, sh = wh - 2 * pf, sp = 0.035;   // hojas con 3 cm de traslape
+  [[x0 + pf, -0.016], [x1 - pf - sw, 0.016]].forEach(([sx, dz]) => {
+    const z = zc + dz;
+    box(sw - 2 * sp, sh - 2 * sp, 0.006, sx + sp, y0 + pf + sp, z - 0.003, M.glass, false);   // vidrio
+    box(sw, sp, 0.025, sx, y0 + pf, z - 0.0125, M.blackAl);
+    box(sw, sp, 0.025, sx, y1 - pf - sp, z - 0.0125, M.blackAl);
+    box(sp, sh, 0.025, sx, y0 + pf, z - 0.0125, M.blackAl);
+    box(sp, sh, 0.025, sx + sw - sp, y0 + pf, z - 0.0125, M.blackAl);
+  });
+  box(0.015, 0.14, 0.02, x0 + pf + sw - 0.06, y0 + wh / 2 - 0.07, zc - 0.045, M.blackAl);  // jalador
+  label('Ventana corrediza · aluminio negro · 2 hojas', x0 + ww / 2, y1 - 0.2, D - 0.02);
+}
+
 // Forro del alero: machihembrado tono madera
 box(ALERO, 0.012, D, 0, H - 0.092, 0, M.plank);
 label('Alero forrado en madera', ALERO / 2, H - 0.4, 0.5);
