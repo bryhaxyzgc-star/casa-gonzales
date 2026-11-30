@@ -5,35 +5,69 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Casa Gonzales · Lavandería 3D</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#dfe8ef}
-#ui{position:absolute;top:12px;left:12px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 24px);z-index:5}
-#ui button{border:1px solid #c9ced3;background:#fff;padding:8px 12px;border-radius:8px;font-size:14px;cursor:pointer;color:#222}
-#ui button.on{background:#2b2b2b;color:#fff;border-color:#2b2b2b}
-#ui button:disabled{opacity:.4;cursor:default}
-#ui a{align-self:center;font-size:14px;color:#2b2b2b;margin-right:6px}
-#ui .sep{width:1px;background:#c9ced3;margin:0 2px}
-#help{position:absolute;bottom:12px;left:12px;background:rgba(255,255,255,.92);padding:8px 12px;border-radius:8px;font-size:13px;color:#333;max-width:calc(100% - 48px);z-index:5}
+:root{--ink:#24221f;--muted:#7a756c;--line:#e6e1d8;--panel:rgba(255,255,255,.96);--accent:#8a5a32}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#dfe8ef;color:var(--ink)}
+#menuBtn{position:absolute;top:14px;left:14px;z-index:20;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:20px;cursor:pointer;color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+#menu{position:absolute;top:14px;left:14px;bottom:14px;width:270px;z-index:15;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 28px rgba(0,0,0,.12);overflow-y:auto;transition:transform .25s ease,opacity .25s ease;padding:66px 16px 16px;box-sizing:border-box}
+#menu.closed{transform:translateX(-110%);opacity:0;pointer-events:none}
+#menu h1{font-size:17px;font-weight:600;margin:0 0 2px}
+#menu .sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+#menu .sub a{color:var(--accent)}
+#menu section{border-top:1px solid var(--line);padding:12px 0 6px}
+#menu h2{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:600}
+.row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;font-size:14px;cursor:pointer;user-select:none}
+.row.dis{opacity:.4;cursor:default}
+.row small{color:var(--muted);font-size:11px;margin-left:6px}
+.sw{position:relative;width:38px;height:22px;flex:0 0 38px;border-radius:11px;background:#d4cfc6;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.row.on .sw{background:var(--accent)}
+.row.on .sw::after{transform:translateX(16px)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 6px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 6px;font-size:13px;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#help{position:absolute;bottom:14px;right:14px;background:var(--panel);padding:8px 12px;border-radius:10px;font-size:12px;color:#444;max-width:calc(100% - 60px);z-index:5;border:1px solid var(--line)}
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(0,0,0,.55);display:none;z-index:5}
-.lbl{background:rgba(255,255,255,.92);padding:2px 7px;border-radius:5px;font-size:12px;color:#222;border:1px solid #cfcfcf;white-space:nowrap;pointer-events:none}
+.lbl{background:rgba(255,255,255,.93);padding:2px 7px;border-radius:5px;font-size:12px;color:#222;border:1px solid #cfcfcf;white-space:nowrap;pointer-events:none}
 .lbl.acab{border-color:#b08a5e}
 </style>
 </head>
 <body>
-<div id="ui">
-  <a href="../">&larr; Casa</a>
-  <button id="bAcab" class="on">Acabados</button>
-  <button id="bRoof">Techo: cerrado</button>
-  <span class="sep"></span>
-  <button id="bOrbit" class="on">Órbita</button>
-  <button id="bWalk">Recorrer</button>
-  <button id="vDoor">Vista desde la puerta</button>
-  <button id="vTop">Vista desde arriba</button>
-  <span class="sep"></span>
-  <button id="bDay">Día</button>
-  <button id="bLights" class="on">Luces: prendidas</button>
-  <button id="bLabels" class="on">Etiquetas</button>
-  <button id="bQuality">Calidad: alta</button>
-</div>
+<button id="menuBtn" aria-label="Menú">☰</button>
+<aside id="menu">
+  <h1>Patio de lavandería</h1>
+  <div class="sub">240 × 210 cm · <a href="../">volver a la casa</a></div>
+
+  <section>
+    <h2>Capas</h2>
+    <div class="row dis"><span>Obra <small>siempre visible</small></span><span class="sw" style="background:#bdb6aa"></span></div>
+    <div class="row on" id="tAcab"><span>Acabados</span><span class="sw"></span></div>
+    <div class="row dis" id="tEquip"><span>Equipamiento <small>pronto</small></span><span class="sw"></span></div>
+  </section>
+
+  <section>
+    <h2>Techo</h2>
+    <div class="row" id="tRoof"><span>Abrir techo corredizo</span><span class="sw"></span></div>
+  </section>
+
+  <section>
+    <h2>Iluminación</h2>
+    <div class="seg"><button id="bDayOn" class="on">Día</button><button id="bNightOn">Noche</button></div>
+    <div class="row on" id="tLights"><span>Luminarias prendidas</span><span class="sw"></span></div>
+  </section>
+
+  <section>
+    <h2>Cámara</h2>
+    <div class="seg"><button id="bOrbit" class="on">Órbita</button><button id="bWalk">Recorrer</button></div>
+    <div class="seg"><button id="vDoor">Desde la puerta</button><button id="vTop">Desde arriba</button></div>
+    <div class="seg"><button id="vAll" style="grid-column:span 2">Vista general</button></div>
+  </section>
+
+  <section>
+    <h2>Opciones</h2>
+    <div class="row on" id="tLabels"><span>Etiquetas</span><span class="sw"></span></div>
+    <div class="row on" id="tQuality"><span>Calidad alta <small>sombras</small></span><span class="sw"></span></div>
+  </section>
+</aside>
 <div id="cross"></div>
 <div id="help"></div>
 
@@ -47,10 +81,9 @@ import {PointerLockControls} from 'three/addons/controls/PointerLockControls.js'
 import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
 
 // Medidas en metros. x: izquierda -> derecha, z: fondo (0) -> frente/cocina (D), y: altura
-const W = 2.40, D = 2.10, H = 2.72, T = 0.15;     // H = techo de la cocina / alero
-const WALL_H = 3.30;                              // paredes del patio suben hasta el techo nuevo
-const UP_H = 3.70;                                // muro del cuarto de arriba (se corta aquí para no tapar la vista)
-const ROOF_FRONT = 3.25, ROOF_BACK = 3.15;        // techo de policarbonato con caída hacia el fondo
+const W = 2.40, D = 2.10, H = 2.72, T = 0.15;     // H = altura de las paredes del patio, alero y techo de la cocina
+const UP_H = 3.70;                                // muro del cuarto de arriba (cortado para no tapar la vista)
+const ROOF_BACK = H, ROOF_FRONT = H + 0.12;       // techo sobre la pared del fondo y la losa de la cocina (caída al fondo)
 const DOOR_W = 0.80, DOOR_H = 2.10, MURETE_H = 1.28;
 const ALERO = 0.60;
 const LAV_D = 0.50, LAV_H = 0.87;
@@ -73,7 +106,6 @@ document.body.appendChild(labelRenderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xcfe2f0);
-
 const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.03, 100);
 
 // Luces
@@ -88,6 +120,41 @@ Object.assign(sun.shadow.camera, {left: -3, right: 3, top: 3, bottom: -3, near: 
 sun.shadow.bias = -0.0008;
 scene.add(sun, sun.target);
 
+// Textura de madera generada (vetas; con o sin juntas de tablillas)
+function woodTexture(planks) {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#a8764a'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 140; i++) {
+    const y = Math.random() * 512, a = 0.08 + Math.random() * 0.3;
+    g.strokeStyle = Math.random() < 0.7 ? `rgba(92,56,30,${a})` : `rgba(200,150,100,${a})`;
+    g.lineWidth = 0.6 + Math.random() * 2.4;
+    g.beginPath();
+    for (let x = 0; x <= 512; x += 8) {
+      const yy = y + Math.sin(x / 60 + i) * 4 + Math.sin(x / 17 + i * 1.7) * 1.2;
+      x === 0 ? g.moveTo(x, yy) : g.lineTo(x, yy);
+    }
+    g.stroke();
+  }
+  for (let k = 0; k < 3; k++) {                       // nudos
+    const x = Math.random() * 512, y = Math.random() * 512;
+    for (let r = 3; r < 14; r += 3) {
+      g.strokeStyle = 'rgba(80,46,24,.35)'; g.lineWidth = 1.2;
+      g.beginPath(); g.ellipse(x, y, r * 2.4, r, 0, 0, Math.PI * 2); g.stroke();
+    }
+  }
+  if (planks) {                                       // juntas cada 12 cm (machihembrado)
+    for (let y = 0; y < 512; y += 512 / 5) {
+      g.fillStyle = 'rgba(60,35,18,.55)'; g.fillRect(0, y, 512, 3);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}
+
 // Materiales
 const M = {
   white:  new THREE.MeshStandardMaterial({color: 0xf5f5f2, roughness: 0.92}),
@@ -97,23 +164,45 @@ const M = {
   dark:   new THREE.MeshStandardMaterial({color: 0x4a4a4a, roughness: 0.8}),
   lamp:   new THREE.MeshStandardMaterial({color: 0xfff6e0, emissive: 0xffe9b8, emissiveIntensity: 0.8}),
   // Acabados
-  wood:   new THREE.MeshStandardMaterial({color: 0x9b6a42, roughness: 0.55, metalness: 0.1}),
+  wood:   new THREE.MeshStandardMaterial({map: woodTexture(false), roughness: 0.55, metalness: 0.05}),
+  plank:  new THREE.MeshStandardMaterial({map: woodTexture(true), roughness: 0.6}),
   poly:   new THREE.MeshStandardMaterial({color: 0xf8f8f6, transparent: true, opacity: 0.72, roughness: 0.4, side: THREE.DoubleSide, depthWrite: false}),
   pvc:    new THREE.MeshStandardMaterial({color: 0xeeeeec, roughness: 0.5}),
-  glass:  new THREE.MeshStandardMaterial({color: 0xbcd8e6, transparent: true, opacity: 0.3, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false}),
 };
+M.wood.userData.grain = M.plank.userData.grain = true;
 
-// Capas: Obra (siempre visible) y Acabados (se prende/apaga)
+// UVs en metros: la veta sigue el lado más largo de cada pieza (0.6 m por repetición de textura)
+function grainUV(geo, dims) {
+  const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const nv = [Math.abs(n.getX(i)), Math.abs(n.getY(i)), Math.abs(n.getZ(i))];
+    const na = nv.indexOf(Math.max(...nv));
+    const ax = [0, 1, 2].filter(a => a !== na).sort((a, b) => dims[b] - dims[a]);
+    const pv = [p.getX(i), p.getY(i), p.getZ(i)];
+    uv.setXY(i, (pv[ax[0]] + dims[ax[0]] / 2) / 0.6, (pv[ax[1]] + dims[ax[1]] / 2) / 0.6);
+  }
+  uv.needsUpdate = true;
+}
+
+// Capas: Obra (siempre visible) y Acabados
 const acab = new THREE.Group();
 scene.add(acab);
-let target = scene;          // dónde se agregan las piezas que se crean
-let layer = 'obra';          // capa de las etiquetas que se crean
+let target = scene, layer = 'obra';
 
-// Caja a partir de su esquina mínima (x, y, z)
 function box(w, h, d, x, y, z, mat, cast = true) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  const geo = new THREE.BoxGeometry(w, h, d);
+  if (mat.userData.grain) grainUV(geo, [w, h, d]);
+  const m = new THREE.Mesh(geo, mat);
   m.position.set(x + w / 2, y + h / 2, z + d / 2);
   m.castShadow = cast; m.receiveShadow = true;
+  target.add(m);
+  return m;
+}
+function cyl(r, len, axis, cx, cy, cz, mat) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), mat);
+  if (axis === 'z') m.rotation.x = Math.PI / 2;
+  if (axis === 'x') m.rotation.z = Math.PI / 2;
+  m.position.set(cx, cy, cz); m.castShadow = true;
   target.add(m);
   return m;
 }
@@ -129,40 +218,34 @@ function label(text, x, y, z) {
 }
 
 // ================= OBRA =================
+box(W, 0.02, D, 0, -0.02, 0, M.floor, false);                 // piso patio
+box(W + 2 * T, 0.02, 1.6, -T, -0.02, D, M.floor, false);      // piso cocina
 
-// Piso del patio y piso de la casa
-box(W, 0.02, D, 0, -0.02, 0, M.floor, false);
-box(W + 2 * T, 0.02, 1.6, -T, -0.02, D, M.floor, false);
-
-// Sumidero al centro
 const drain = new THREE.Mesh(new THREE.CircleGeometry(0.05, 24), M.dark);
 drain.rotation.x = -Math.PI / 2; drain.position.set(W / 2, 0.002, D / 2);
 scene.add(drain);
 label('Sumidero', W / 2, 0.12, D / 2);
 
-// Paredes del patio (suben hasta 3.30)
-box(W + 2 * T, WALL_H, T, -T, 0, -T, M.white);        // fondo
-box(T, H, D, -T, 0, 0, M.white);                      // izquierda (hasta el alero)
-box(T, WALL_H, D, W, 0, 0, M.white);                  // derecha
+// Paredes del patio: todas llegan a la altura del alero (2.72)
+box(W + 2 * T, H, T, -T, 0, -T, M.white);             // fondo
+box(T, H, D, -T, 0, 0, M.white);                      // izquierda
+box(T, H, D, W, 0, 0, M.white);                       // derecha
 box(T, H, T, -T, 0, D, M.white);                      // esquina frente izq.
-box(T, WALL_H, T, W, 0, D, M.white);                  // esquina frente der.
+box(T, H, T, W, 0, D, M.white);                       // esquina frente der.
 box(W - DOOR_W, MURETE_H, T, DOOR_W, 0, D, M.white);  // murete 1.28
-// Techo de la cocina a 2.72: el vano sube libre hasta aquí, sin dintel
-box(W + 2 * T, 0.12, 1.6, -T, H, D, M.white);
+box(W + 2 * T, 0.12, 1.6, -T, H, D, M.white);         // losa de la cocina
 label('Hacia la cocina', W / 2, 1.9, D + 0.9);
 
-// Cuarto de arriba: el alero es su losa, y desde su borde sube el muro del cuarto
-box(T, UP_H - H, D + 2 * T, ALERO - T, H, -T, M.white);       // muro hacia el patio
-box(ALERO, UP_H - H, T, -T, H, D, M.white);                   // muro frontal del cuarto
-box(ALERO, UP_H - WALL_H, T, -T, WALL_H, -T, M.white);        // muro de fondo del cuarto (sobre la pared del patio)
+// Cuarto de arriba: el alero es su losa y desde su borde sube su muro
+box(T, UP_H - H, D + 2 * T, ALERO - T, H, -T, M.white);
+box(ALERO, UP_H - H, T, -T, H, D, M.white);
+box(ALERO, UP_H - H, T, -T, H, -T, M.white);
 label('Cuarto de arriba', ALERO / 2, 3.3, D / 2);
 
-// Murito 40 x 5 en la esquina fondo-izquierda
-box(0.40, H, 0.05, 0, 0, 0, M.white);
+box(0.40, H, 0.05, 0, 0, 0, M.white);                 // murito 40 × 5
 label('Murito 40 × 5 cm', 0.20, 1.9, 0.05);
 
-// Alero 60 cm sobre la pared izquierda, con luminaria al centro
-box(ALERO, 0.08, D, 0, H - 0.08, 0, M.white);
+box(ALERO, 0.08, D, 0, H - 0.08, 0, M.white);         // alero
 label('Alero 60 cm (losa del cuarto)', ALERO / 2, H - 0.25, D / 2 + 0.45);
 const ceilLamp = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.03, 24), M.lamp);
 ceilLamp.position.set(ALERO / 2, H - 0.11, D / 2);
@@ -172,25 +255,22 @@ ceilBulb.position.set(ALERO / 2, H - 0.2, D / 2);
 scene.add(ceilBulb);
 label('Luminaria del alero', ALERO / 2, H - 0.25, D / 2 - 0.15);
 
-// Vano abierto de 160 × 1.44 sobre el murete
 label('Vano abierto 160 × 1.44 · murete 1.28 m', DOOR_W + (W - DOOR_W) / 2, MURETE_H + 0.1, D - 0.05);
 
-// Puerta 80 (abierta hacia adentro, pegada a la pared izquierda)
-box(0.04, DOOR_H, DOOR_W, 0.0, 0, D - DOOR_W, M.white);
+box(0.04, DOOR_H, DOOR_W, 0.0, 0, D - DOOR_W, M.white);   // puerta abierta hacia adentro
 label('Puerta 80 cm', DOOR_W / 2, 1.0, D + 0.05);
 
-// Lavadero de cemento en la pared derecha
+// Lavadero de cemento
 const lx = W - LAV_D;
-box(LAV_D, 0.05, 0.40, lx, 0.75, 0, M.cement);              // repisa superior
-box(LAV_D, 0.05, 0.40, lx, 0.30, 0, M.cement);              // repisa inferior
-box(LAV_D, LAV_H, 0.05, lx, 0, 0.40, M.cement);             // muro entre repisa y poza
-box(LAV_D, LAV_H, 0.05, lx, 0, 1.05, M.cement);             // muro final
-box(LAV_D, 0.05, 0.60, lx, 0.55, 0.45, M.cement);           // fondo de la poza
-box(0.05, LAV_H - 0.55, 0.60, lx, 0.55, 0.45, M.cement);    // borde frontal de la poza
+box(LAV_D, 0.05, 0.40, lx, 0.75, 0, M.cement);
+box(LAV_D, 0.05, 0.40, lx, 0.30, 0, M.cement);
+box(LAV_D, LAV_H, 0.05, lx, 0, 0.40, M.cement);
+box(LAV_D, LAV_H, 0.05, lx, 0, 1.05, M.cement);
+box(LAV_D, 0.05, 0.60, lx, 0.55, 0.45, M.cement);
+box(0.05, LAV_H - 0.55, 0.60, lx, 0.55, 0.45, M.cement);
 label('Repisa 40', lx + 0.25, 0.95, 0.20);
 label('Lavadero de cemento · 110 × 50 × 87', lx + 0.25, 1.05, 0.75);
 
-// Espacio de lavadora (contorno)
 const lav = new THREE.LineSegments(
   new THREE.EdgesGeometry(new THREE.BoxGeometry(0.60, 0.85, 0.60)),
   new THREE.LineDashedMaterial({color: 0x555555, dashSize: 0.05, gapSize: 0.04}));
@@ -199,12 +279,7 @@ lav.position.set(W - 0.32, 0.425, 1.12 + 0.32);
 scene.add(lav);
 label('Espacio lavadora', W - 0.32, 0.95, 1.44);
 
-// Puntos en la pared derecha
-function stub(r, len, y, z, mat) {
-  const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 16), mat);
-  c.rotation.z = Math.PI / 2; c.position.set(W - len / 2, y, z);
-  scene.add(c);
-}
+function stub(r, len, y, z, mat) { cyl(r, len, 'x', W - len / 2, y, z, mat); }
 stub(0.012, 0.05, 1.15, 0.75, M.metal);
 stub(0.012, 0.05, 1.15, 1.35, M.metal);
 label('Agua', W - 0.05, 1.24, 0.75);
@@ -214,7 +289,6 @@ label('Desagüe lavadora', W - 0.05, 0.56, 1.25);
 box(0.02, 0.08, 0.12, W - 0.02, 1.21, 1.59, M.white);
 label('Tomacorriente', W - 0.05, 1.36, 1.65);
 
-// Luminaria al centro de la pared derecha a 2.50 m
 const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 12, 0, Math.PI), M.lamp);
 lamp.rotation.y = -Math.PI / 2; lamp.position.set(W, 2.50, D / 2);
 scene.add(lamp);
@@ -226,69 +300,56 @@ label('Luminaria 2.50 m', W - 0.1, 2.36, D / 2);
 // ================= ACABADOS =================
 target = acab; layer = 'acab';
 
-// Forro del alero en tono madera
-box(ALERO, 0.012, D, 0, H - 0.092, 0, M.wood);
-label('Alero forrado tono madera', ALERO / 2, H - 0.4, 0.5);
+// Forro del alero: machihembrado tono madera
+box(ALERO, 0.012, D, 0, H - 0.092, 0, M.plank);
+label('Alero forrado en madera', ALERO / 2, H - 0.4, 0.5);
 
-// Techo: policarbonato alveolar 8 mm blanco opal con aluminio color madera.
-// Mitad del fondo corrediza (se desliza hacia la cocina por encima de la fija), mitad del frente fija.
+// Techo: policarbonato alveolar blanco con aluminio tono madera.
+// Mitad del fondo corrediza (se desliza hacia la cocina por encima de la fija).
+const RX = ALERO, RW = W - ALERO;
 const roof = new THREE.Group();
 roof.position.set(0, ROOF_BACK, 0);
 roof.rotation.x = -Math.atan2(ROOF_FRONT - ROOF_BACK, D);
 acab.add(roof);
 const slide = new THREE.Group();
 roof.add(slide);
-// El techo cubre desde el muro del cuarto de arriba (x = ALERO) hasta la pared derecha
-const RX = ALERO, RW = W - ALERO;
 const ribs = [0, 0.60, 1.20, RW - 0.05].map(v => RX + v);
 
 target = roof;
-box(RW, 0.008, D / 2, RX, 0, D / 2, M.poly, false);                       // plancha fija
-ribs.forEach(x => box(0.05, 0.05, D / 2, x, -0.05, D / 2, M.wood));        // perfiles
+box(RW, 0.008, D / 2, RX, 0, D / 2, M.poly, false);
+ribs.forEach(x => box(0.05, 0.05, D / 2, x, -0.05, D / 2, M.wood));
 box(RW, 0.05, 0.05, RX, -0.05, D / 2, M.wood);
 box(RW, 0.05, 0.05, RX, -0.05, D - 0.05, M.wood);
-box(0.03, 0.03, D, RX, 0, 0, M.wood);                                      // rieles laterales
+box(0.03, 0.03, D, RX, 0, 0, M.wood);
 box(0.03, 0.03, D, W - 0.03, 0, 0, M.wood);
 label('Techo fijo · policarbonato blanco', RX + RW / 2, -0.2, D * 0.75);
 
 target = slide;
-box(RW, 0.008, D / 2 + 0.02, RX, 0.07, 0, M.poly, false);                  // plancha corrediza
+box(RW, 0.008, D / 2 + 0.02, RX, 0.07, 0, M.poly, false);
 ribs.forEach(x => box(0.05, 0.04, D / 2 + 0.02, x, 0.03, 0, M.wood));
 box(RW, 0.04, 0.05, RX, 0.03, 0, M.wood);
 box(RW, 0.04, 0.05, RX, 0.03, D / 2 - 0.03, M.wood);
 label('Techo corredizo', RX + RW / 2, -0.2, D / 4);
 
-// Ventanas horizontales sobre la losa de la cocina: sostienen el techo y ventilan el humo
+// Canaleta en el fondo y bajante en L que descarga en la poza
 target = acab;
-const vy = H + 0.12, vh = ROOF_FRONT - vy, vz = D + T / 2;
-const nV = 3, vw = RW / nV;
-for (let i = 0; i < nV; i++) {
-  const x0 = RX + i * vw;
-  box(vw - 0.04, vh - 0.06, 0.008, x0 + 0.02, vy + 0.03, vz - 0.004, M.glass, false);
-  box(vw, 0.04, 0.06, x0, vy, vz - 0.03, M.wood);
-  box(vw, 0.04, 0.06, x0, vy + vh - 0.04, vz - 0.03, M.wood);
-  box(0.04, vh, 0.06, x0, vy, vz - 0.03, M.wood);
-}
-box(0.04, vh, 0.06, W - 0.04, vy, vz - 0.03, M.wood);
-label('Ventanas proyectantes · para el humo de la cocina', RX + RW / 2, vy - 0.1, D - 0.1);
-
-// Canaleta en el fondo y bajante en la esquina sobre el lavadero
 box(RW, 0.10, 0.12, RX, ROOF_BACK - 0.12, 0, M.wood);
 label('Canaleta', RX + RW / 2, ROOF_BACK - 0.25, 0.08);
-const pipeH = ROOF_BACK - 0.12;
-const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, pipeH, 20), M.pvc);
-pipe.position.set(W - 0.06, pipeH / 2, 0.07);
-pipe.castShadow = true;
-acab.add(pipe);
-const cleanout = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.12, 20), M.pvc);
-cleanout.position.set(W - 0.06, 0.18, 0.07);
-acab.add(cleanout);
-label('Bajante 3" al desagüe del lavadero', W - 0.1, 1.75, 0.1);
-label('Registro', W - 0.1, 0.12, 0.25);
+const px = W - 0.06, pz = 0.07, top = ROOF_BACK - 0.10, elbowY = 1.38, endZ = 0.62;
+function elbow(x, y, z) {
+  const s = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12), M.pvc);
+  s.position.set(x, y, z); target.add(s);
+}
+cyl(0.04, top - elbowY, 'y', px, (top + elbowY) / 2, pz, M.pvc);          // tramo vertical
+elbow(px, elbowY, pz);
+cyl(0.04, endZ - pz, 'z', px, elbowY, (pz + endZ) / 2, M.pvc);            // tramo horizontal sobre la poza
+elbow(px, elbowY, endZ);
+cyl(0.04, 0.12, 'y', px, elbowY - 0.06, endZ, M.pvc);                     // codo de salida hacia abajo
+label('Bajante en L → cae a la poza', px - 0.1, elbowY + 0.12, (pz + endZ) / 2);
 
 target = scene; layer = 'obra';
 
-// ---------- Controles ----------
+// ================= CONTROLES =================
 const orbit = new OrbitControls(camera, renderer.domElement);
 orbit.enableDamping = true;
 orbit.maxPolarAngle = Math.PI * 0.95;
@@ -299,33 +360,30 @@ const keys = {};
 addEventListener('keydown', e => keys[e.code] = true);
 addEventListener('keyup', e => keys[e.code] = false);
 
-const help = document.getElementById('help');
-const cross = document.getElementById('cross');
-const btn = id => document.getElementById(id);
+const $ = id => document.getElementById(id);
+const help = $('help'), cross = $('cross'), menu = $('menu');
 
-function setView(pos, tgt) {
-  camera.position.set(...pos);
-  orbit.target.set(...tgt);
-  orbit.update();
-}
-function viewOverview() { setView([-1.6, 4.6, 4.6], [W / 2, 1.2, D / 2]); }
-function viewDoor() { setView([0.40, 1.60, D + 0.9], [1.5, 1.4, 0.4]); }
-function viewTop() { setView([W / 2, 7, D / 2 + 0.01], [W / 2, 0, D / 2]); }
+// Menú lateral
+if (innerWidth < 760) menu.classList.add('closed');
+$('menuBtn').onclick = () => menu.classList.toggle('closed');
+function toggleRow(id, state) { $(id).classList.toggle('on', state); }
+
+function setView(pos, tgt) { camera.position.set(...pos); orbit.target.set(...tgt); orbit.update(); }
+const viewOverview = () => setView([-1.6, 4.2, 4.6], [W / 2, 1.1, D / 2]);
+const viewDoor = () => setView([0.40, 1.60, D + 0.9], [1.5, 1.4, 0.4]);
+const viewTop = () => setView([W / 2, 7, D / 2 + 0.01], [W / 2, 0, D / 2]);
 
 function setMode(m) {
-  btn('bOrbit').classList.toggle('on', m === 'orbit');
-  btn('bWalk').classList.toggle('on', m === 'walk');
-  if (m === 'orbit') {
-    help.textContent = isTouch
-      ? 'Un dedo: girar · Dos dedos: zoom y mover'
-      : 'Arrastra: girar · Rueda: zoom · Clic derecho: mover';
-  }
+  $('bOrbit').classList.toggle('on', m === 'orbit');
+  $('bWalk').classList.toggle('on', m === 'walk');
+  if (m === 'orbit') help.textContent = isTouch
+    ? 'Un dedo: girar · Dos dedos: zoom y mover'
+    : 'Arrastra: girar · Rueda: zoom · Clic derecho: mover';
 }
-
-btn('bOrbit').onclick = () => { if (walk.isLocked) walk.unlock(); setMode('orbit'); };
-btn('bWalk').onclick = () => {
+$('bOrbit').onclick = () => { if (walk.isLocked) walk.unlock(); setMode('orbit'); };
+$('bWalk').onclick = () => {
   if (isTouch) {
-    setView([0.5, 1.6, 1.7], [0.9, 1.6, 1.2]);
+    setView([0.9, 1.6, 1.7], [1.2, 1.6, 1.2]);
     setMode('walk');
     help.textContent = 'Desliza para mirar alrededor · Dos dedos para acercarte';
     return;
@@ -347,39 +405,19 @@ walk.addEventListener('unlock', () => {
   orbit.target.copy(camera.position).addScaledVector(dir, 1.2);
   orbit.enabled = true; orbit.update(); setMode('orbit');
 });
+$('vDoor').onclick = () => { if (walk.isLocked) walk.unlock(); viewDoor(); };
+$('vTop').onclick = () => { if (walk.isLocked) walk.unlock(); viewTop(); };
+$('vAll').onclick = () => { if (walk.isLocked) walk.unlock(); viewOverview(); };
 
-btn('vDoor').onclick = () => { if (walk.isLocked) walk.unlock(); viewDoor(); };
-btn('vTop').onclick = () => { if (walk.isLocked) walk.unlock(); viewTop(); };
+// Estado
+let showLabels = true, acabOn = true, roofOpen = false, isDay = true, lightsOn = true, high = true;
 
-// Capas y etiquetas
-let showLabels = true, acabOn = true, roofOpen = false;
 function refreshLabels() {
   labels.forEach(l => l.visible = showLabels && (l.userData.layer === 'obra' || acabOn));
   lav.visible = showLabels;
 }
-btn('bLabels').onclick = () => {
-  showLabels = !showLabels;
-  btn('bLabels').classList.toggle('on', showLabels);
-  refreshLabels();
-};
-btn('bAcab').onclick = () => {
-  acabOn = !acabOn;
-  acab.visible = acabOn;
-  btn('bAcab').classList.toggle('on', acabOn);
-  btn('bRoof').disabled = !acabOn;
-  refreshLabels(); applyLighting();
-};
-btn('bRoof').onclick = () => {
-  roofOpen = !roofOpen;
-  btn('bRoof').textContent = 'Techo: ' + (roofOpen ? 'abierto' : 'cerrado');
-  btn('bRoof').classList.toggle('on', roofOpen);
-  applyLighting();
-};
-
-// Día / noche y luminarias
-let isDay = true, lightsOn = true;
 function applyLighting() {
-  const covered = acabOn && !roofOpen;   // el policarbonato filtra parte de la luz
+  const covered = acabOn && !roofOpen;
   scene.background.set(isDay ? 0xcfe2f0 : 0x0e1626);
   hemi.intensity = (isDay ? 1.6 : 0.12) * (covered ? 0.8 : 1);
   hemi.color.set(isDay ? 0xffffff : 0x8fa3c7);
@@ -388,22 +426,29 @@ function applyLighting() {
   bulb.visible = ceilBulb.visible = lightsOn;
   M.lamp.emissiveIntensity = lightsOn ? (isDay ? 0.8 : 1.6) : 0;
   M.lamp.color.set(lightsOn ? 0xfff6e0 : 0xdddddd);
-  btn('bDay').textContent = isDay ? 'Día' : 'Noche';
-  btn('bDay').classList.toggle('on', !isDay);
-  btn('bLights').textContent = 'Luces: ' + (lightsOn ? 'prendidas' : 'apagadas');
-  btn('bLights').classList.toggle('on', lightsOn);
+  $('bDayOn').classList.toggle('on', isDay);
+  $('bNightOn').classList.toggle('on', !isDay);
+  toggleRow('tLights', lightsOn);
 }
-btn('bDay').onclick = () => { isDay = !isDay; applyLighting(); };
-btn('bLights').onclick = () => { lightsOn = !lightsOn; applyLighting(); };
-applyLighting();
 
-let high = true;
-btn('bQuality').onclick = () => {
-  high = !high;
+$('tAcab').onclick = () => {
+  acabOn = !acabOn; acab.visible = acabOn; toggleRow('tAcab', acabOn);
+  $('tRoof').classList.toggle('dis', !acabOn);
+  refreshLabels(); applyLighting();
+};
+$('tRoof').onclick = () => {
+  if (!acabOn) return;
+  roofOpen = !roofOpen; toggleRow('tRoof', roofOpen); applyLighting();
+};
+$('bDayOn').onclick = () => { isDay = true; applyLighting(); };
+$('bNightOn').onclick = () => { isDay = false; applyLighting(); };
+$('tLights').onclick = () => { lightsOn = !lightsOn; applyLighting(); };
+$('tLabels').onclick = () => { showLabels = !showLabels; toggleRow('tLabels', showLabels); refreshLabels(); };
+$('tQuality').onclick = () => {
+  high = !high; toggleRow('tQuality', high);
   renderer.shadowMap.enabled = high;
   renderer.setPixelRatio(high ? Math.min(devicePixelRatio, 1.5) : 0.8);
   scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
-  btn('bQuality').textContent = 'Calidad: ' + (high ? 'alta' : 'baja');
 };
 
 // Choques simples al caminar
@@ -411,25 +456,24 @@ function blocked(x, z) {
   const r = 0.18;
   if (x < r || x > W - r || z < r) return true;
   if (z > D + 1.4) return true;
-  if (z > D - r && z < D + T + r && x > DOOR_W - r) return true;   // murete
-  if (x > W - LAV_D - r && z < 1.10 + r) return true;            // lavadero
+  if (z > D - r && z < D + T + r && x > DOOR_W - r) return true;
+  if (x > W - LAV_D - r && z < 1.10 + r) return true;
   return false;
 }
 
 const clock = new THREE.Clock();
 function tick() {
   const dt = Math.min(clock.getDelta(), 0.05);
-  // Animación del techo corredizo
   const goal = roofOpen ? D / 2 - 0.04 : 0;
   slide.position.z += (goal - slide.position.z) * Math.min(1, dt * 3);
   if (walk.isLocked) {
     const speed = 1.4 * dt;
     const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
     const s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-    const px = camera.position.x, pz = camera.position.z;
+    const ox = camera.position.x, oz = camera.position.z;
     if (f) walk.moveForward(f * speed);
     if (s) walk.moveRight(s * speed);
-    if (blocked(camera.position.x, camera.position.z)) camera.position.set(px, 1.6, pz);
+    if (blocked(camera.position.x, camera.position.z)) camera.position.set(ox, 1.6, oz);
   } else {
     orbit.update();
   }
@@ -447,6 +491,7 @@ addEventListener('resize', () => {
 viewOverview();
 setMode('orbit');
 refreshLabels();
+applyLighting();
 tick();
 </script>
 </body>
