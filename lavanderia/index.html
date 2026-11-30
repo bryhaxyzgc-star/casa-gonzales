@@ -549,13 +549,13 @@ label('Puerta 80 cm', DOOR_W / 2, 1.0, D + 0.05);
 
 // Lavadero de cemento
 const lx = W - LAV_D;
-box(LAV_D, 0.05, 0.40, lx, 0.75, 0, M.cement);
+box(LAV_D, 0.05, 0.40, lx, LAV_H - 0.05, 0, M.cement);   // repisa de arriba, al nivel del borde de la poza
 box(LAV_D, 0.05, 0.40, lx, 0.30, 0, M.cement);
 box(LAV_D, LAV_H, 0.05, lx, 0, 0.40, M.cement);
 box(LAV_D, LAV_H, 0.05, lx, 0, 1.05, M.cement);
 box(LAV_D, 0.05, 0.60, lx, 0.55, 0.45, M.cement);
 box(0.05, LAV_H - 0.55, 0.60, lx, 0.55, 0.45, M.cement);
-label('Repisa 40', lx + 0.25, 0.95, 0.20);
+label('Repisa 40 · al nivel de la poza', lx + 0.25, 0.98, 0.20);
 label('Lavadero de cemento · 110 × 50 × 87', lx + 0.25, 1.05, 0.75);
 
 const lav = new THREE.LineSegments(
@@ -608,7 +608,7 @@ label('Tope del murete forrado hasta el eje', 1.95, MURETE_H + 0.06, D + 0.02);
 function wrapTile(w, h, d, x, y, z) {
   lavTiles.push(tileBox(w + 0.02, h + 0.02, d + 0.02, x - 0.01, Math.max(0, y - 0.01), z - 0.01, M.lavGloss));
 }
-wrapTile(LAV_D, 0.05, 0.40, lx, 0.75, 0);
+wrapTile(LAV_D, 0.05, 0.40, lx, LAV_H - 0.05, 0);
 wrapTile(LAV_D, 0.05, 0.40, lx, 0.30, 0);
 wrapTile(LAV_D, LAV_H, 0.05, lx, 0, 0.40);
 wrapTile(LAV_D, LAV_H, 0.05, lx, 0, 1.05);
@@ -791,6 +791,7 @@ function setTile(id) {
   document.querySelectorAll('#tileList .tile').forEach(b => b.classList.toggle('on', b.dataset.id === id));
   $('vTile').textContent = TILE_OPTIONS.find(o => o.id === id).name;
   if (typeof lavId !== 'undefined' && lavId === 'same') setLav('same');
+  save();
 }
 
 // Lavadero: porcelanato propio (o igual que las paredes) y brillo encendido/apagado
@@ -802,6 +803,7 @@ function setLav(id) {
   M.lavGloss.needsUpdate = M.lavMate.needsUpdate = true;
   document.querySelectorAll('#lavList .tile').forEach(b => b.classList.toggle('on', b.dataset.id === id));
   $('vLav').textContent = id === 'same' ? 'Igual a paredes' : TILE_OPTIONS.find(o => o.id === id).name;
+  save();
 }
 function applyGloss() {
   glossWall.forEach(m => { m.material = glossOn ? M.tileGloss : M.tileMate; });
@@ -858,6 +860,7 @@ function setFloor(id) {
   if (id !== 'obra') { M.floorTile.map = getFloor(id); M.floorTile.needsUpdate = true; }
   document.querySelectorAll('#floorList .tile').forEach(b => b.classList.toggle('on', b.dataset.id === id));
   $('vFloor').textContent = FLOOR_OPTIONS.find(o => o.id === id).name;
+  save();
 }
 FLOOR_OPTIONS.forEach(o => {
   const b = document.createElement('button');
@@ -985,6 +988,19 @@ $('tQuality').onclick = () => {
   scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
 };
 
+// Guardar las elecciones en el navegador (se recuperan al recargar)
+const SAVE_KEY = 'casa-gonzales-lavanderia';
+let ready = false;   // no guardar mientras se están cargando las elecciones
+function save() {
+  if (!ready) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({acabOn, roofOpen, roofOpt, isDay, lightsOn, glossOn,
+      showLabels, high, tileId, lavId, floorId}));
+  } catch {}
+}
+// Guardar después de cualquier toque en el menú
+menu.addEventListener('click', () => setTimeout(save, 0));
+
 // Choques simples al caminar
 function blocked(x, z) {
   const r = 0.18;
@@ -1026,12 +1042,32 @@ addEventListener('resize', () => {
 
 viewDoor();                                   // arranca mirando el interior desde la puerta
 setMode('orbit');
-setRoofOpt('A');
-setTile('perla');
-setLav('ppy');
+
+// Recuperar las últimas elecciones guardadas en este navegador
+const saved = (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch { return {}; } })();
+const valid = (list, id, def) => list.some(o => o.id === id) ? id : def;
+acabOn = saved.acabOn ?? true;
+acab.visible = acabOn; toggleRow('tAcab', acabOn);
+$('vCapas').textContent = acabOn ? 'Obra + acabados' : 'Solo obra';
+$('tRoof').classList.toggle('dis', !acabOn);
+roofOpen = !!saved.roofOpen; toggleRow('tRoof', roofOpen);
+slideA.position.z = slideB.position.z = roofOpen ? D / 2 - 0.04 : 0;
+isDay = saved.isDay ?? true;
+lightsOn = saved.lightsOn ?? true;
+glossOn = saved.glossOn ?? true;
+showLabels = !!saved.showLabels; toggleRow('tLabels', showLabels);
+high = saved.high ?? true; toggleRow('tQuality', high);
+renderer.shadowMap.enabled = high;
+renderer.setPixelRatio(high ? Math.min(devicePixelRatio, 1.5) : 0.8);
+setRoofOpt(saved.roofOpt === 'B' ? 'B' : 'A');
+setTile(valid(TILE_OPTIONS, saved.tileId, 'perla'));
+setLav(saved.lavId === 'same' ? 'same' : valid(TILE_OPTIONS, saved.lavId, 'ppy'));
 applyGloss();
-setFloor('mollendo');
+setFloor(valid(FLOOR_OPTIONS, saved.floorId, 'mollendo'));
 applyLighting();
+refreshLabels();
+ready = true;
+save();
 tick();
 </script>
 </body>
