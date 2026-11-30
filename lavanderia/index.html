@@ -376,6 +376,10 @@ const FLOOR_OPTIONS = [
    // grises oscuros dominan; blancos, naranja y marrón veteado salpicados
    stones: [['#4a4a4c', 20], ['#5d5d60', 14], ['#36383a', 9], ['#6e716c', 7, 'vein'], ['#ece9e2', 15],
             ['#c99363', 12], ['#5a3f30', 9, 'vein'], ['#8a7f73', 6], ['#bfb8ad', 5]]},
+  {id: 'rodado60', name: 'Canto rodado claro', note: '60 × 60 · gris y beige · fragua blanca', size: 0.60, seed: 53,
+   bg: '#f3f2ef', grout: '#e6e4e0', step: 24, rx: [12.5, 3], ry: [9.5, 3], shine: 0.32, shade: true, rough: 0.4,
+   stones: [['#e4e4e2', 26, 'crack'], ['#c9c9c7', 14, 'crack'], ['#9c9d9c', 10, 'crack'], ['#77797a', 5, 'crack'],
+            ['#d8c4a5', 22, 'crack'], ['#c2a580', 15, 'crack'], ['#a98a66', 6, 'crack']]},
 ];
 
 // Piso de canto rodado: piedritas irregulares con brillo, sobre fragua clara. Cubre 2×2 piezas.
@@ -422,6 +426,18 @@ function pebbleTexture(o) {
           g.beginPath(); g.moveTo(cx - rx + r() * 4, cy + (r() - 0.5) * ry * 1.6);
           g.quadraticCurveTo(cx + (r() - 0.5) * rx, cy + (r() - 0.5) * ry, cx + rx, cy + (r() - 0.5) * ry * 1.6); g.stroke();
         }
+        g.restore();
+      }
+      if (o.shade) {                                       // volumen: sombra abajo-derecha
+        g.save(); g.clip();
+        const sg = g.createRadialGradient(cx - rx * 0.3, cy - ry * 0.3, 0, cx, cy, Math.max(rx, ry) * 1.1);
+        sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(0.7, 'rgba(0,0,0,0)'); sg.addColorStop(1, 'rgba(0,0,0,.28)');
+        g.fillStyle = sg; g.fill(); g.restore();
+      }
+      if (kind === 'crack') {                              // grietitas finas
+        g.save(); g.clip(); g.strokeStyle = 'rgba(90,70,50,.3)'; g.lineWidth = 0.6;
+        g.beginPath(); g.moveTo(cx - rx, cy + (r() - 0.5) * ry * 1.5);
+        g.lineTo(cx + (r() - 0.5) * rx, cy + (r() - 0.5) * ry); g.lineTo(cx + rx, cy + (r() - 0.5) * ry * 1.5); g.stroke();
         g.restore();
       }
       g.fillStyle = 'rgba(255,255,255,' + (o.shine ?? 0.28) + ')';   // brillo de la piedra
