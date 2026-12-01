@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lavandería · Porcelanato 60×60 a comprar</title>
+<style>
+:root{--ink:#1f1d1a;--muted:#6f6a62;--line:#ddd6cb;--mate:#e8e3da;--gloss:#cfe1f0;--lav:#f3d9b8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f4f2ee;line-height:1.5}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+header{border-bottom:3px solid var(--ink);padding-bottom:10px;margin-bottom:18px}
+h1{font-size:26px;margin:0}
+.sub{color:var(--muted);font-size:14px}
+h2{font-size:19px;margin:28px 0 8px;padding:6px 10px;background:var(--ink);color:#fff;border-radius:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.cap{font-size:13px;color:var(--muted);margin-top:6px}
+svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{background:#f1ede6;font-size:13px}
+td.r,th.r{text-align:right;white-space:nowrap}
+tr.tot td{font-weight:700;background:#faf8f4}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+.buy{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:720px){.buy{grid-template-columns:1fr}}
+.buy .card{margin:0;border-width:2px}
+.buy .k{font-size:14px;color:var(--muted)}
+.buy .v{font-size:40px;font-weight:800;line-height:1.1}
+.buy .v small{font-size:18px;font-weight:600}
+.buy .d{font-size:14px;margin-top:4px}
+.sw{display:inline-block;width:14px;height:14px;border:1px solid #9a948a;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.total{margin-top:12px;font-size:20px;font-weight:700;background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px}
+.total span{font-weight:400;font-size:15px;opacity:.85}
+.warn{background:#fff6e5;border:1px solid #f0d49a;border-radius:10px;padding:10px 12px;font-size:14px}
+ol.notes{padding-left:22px;margin:0} ol.notes li{margin-bottom:8px}
+.dwgtitle{font-weight:700;font-size:15px;margin-bottom:4px}
+.print{float:right;border:1px solid var(--ink);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+  body{background:#fff;font-size:12px} main{max-width:none;padding:0}
+  .print{display:none}
+  h2{background:none;color:var(--ink);border-bottom:2px solid var(--ink);border-radius:0;padding:2px 0;margin:8px 0 6px;font-size:16px}
+  .card{break-inside:avoid;padding:8px}
+  .buy .v{font-size:30px}
+  h2{break-after:avoid}
+  #paredes{break-before:page}
+  #lav{break-before:page}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <button class="print" onclick="print()">Imprimir</button>
+  <a class="print" style="margin-right:8px;text-decoration:none;color:inherit" href="porcelanato-compra.pdf" download>Descargar PDF</a>
+  <h1>Porcelanato 60 × 60 · ¿cuánto comprar?</h1>
+  <div class="sub">Casa Gonzales · Patio de lavandería 240 × 210 cm · paredes y lavadero (el piso va aparte) · incluye margen por cortes y roturas</div>
+</header>
+
+<h2>Lo que hay que comprar</h2>
+<div class="buy">
+  <div class="card" style="border-color:#b9b0a2">
+    <div class="k"><span class="sw" style="background:var(--mate)"></span>Paredes · mate</div>
+    <div class="v">28 <small>piezas</small></div>
+    <div class="d">≈ 10.1 m² · 7 cajas de 4</div>
+    <div class="cap">Pared 1 baja, murito, pared 3 (murete) y pared 4, hasta 1.28 m</div>
+  </div>
+  <div class="card" style="border-color:#7fa6c9">
+    <div class="k"><span class="sw" style="background:var(--gloss)"></span>Paredes · brillante</div>
+    <div class="v">17 <small>piezas</small></div>
+    <div class="d">≈ 6.1 m² · 5 cajas de 4</div>
+    <div class="cap">Pared 2 completa y 60 cm de la pared 1, hasta 1.80 m (donde salpica el agua)</div>
+  </div>
+  <div class="card" style="border-color:#d6a868">
+    <div class="k"><span class="sw" style="background:var(--lav)"></span>Lavadero · brillante</div>
+    <div class="v">14 <small>piezas</small></div>
+    <div class="d">≈ 5.0 m² · 4 cajas de 4</div>
+    <div class="cap">Forrado completo de la poza, repisas y pata</div>
+  </div>
+</div>
+<div class="total">Total: 59 piezas ≈ 21.2 m² <span>· 16 cajas si vienen de 4 piezas (1.44 m²/caja)</span></div>
+
+<div class="card" style="margin-top:14px">
+<table>
+  <tr><th>Si la caja trae…</th><th class="r">Mate</th><th class="r">Brillante paredes</th><th class="r">Lavadero</th><th class="r">Total</th></tr>
+  <tr><td>4 piezas (1.44 m²)</td><td class="r">7 cajas</td><td class="r">5 cajas</td><td class="r">4 cajas</td><td class="r"><b>16 cajas</b></td></tr>
+  <tr><td>3 piezas (1.08 m²)</td><td class="r">10 cajas</td><td class="r">6 cajas</td><td class="r">5 cajas</td><td class="r"><b>21 cajas</b></td></tr>
+</table>
+<div class="cap">Si las paredes brillantes y el lavadero llevan <b>el mismo</b> porcelanato, júntalos: 17 + 14 = 31 piezas → 8 cajas de 4 (o 11 de 3). En el diseño actual las paredes son <b>Perla</b> y el lavadero <b>PPY66011</b>, así que son compras separadas.</div>
+</div>
+
+<div class="warn">
+<b>Margen incluido:</b> el conteo ya considera los cortes reales (columnas que no llegan a 60, tiras de 8 cm abajo, cantos de 5 cm) y encima se sumó <b>+10 % en paredes</b> y <b>+15 % en el lavadero</b> (tiene muchas piezas chicas). Te sobrarán 2–4 piezas de cada tipo: <b>guárdalas</b> para reparar algo en el futuro, porque después ya no encuentras el mismo tono.
+</div>
+
+<h2>Cómo sale el cálculo</h2>
+<div class="card">
+<table>
+  <tr><th>Zona</th><th>Medida</th><th class="r">m²</th><th class="r">Piezas (con cortes)</th></tr>
+  <tr><td><span class="sw" style="background:var(--mate)"></span>Pared 4 · izquierda</td><td>205 × 128</td><td class="r">2.62</td><td class="r">8</td></tr>
+  <tr><td><span class="sw" style="background:var(--mate)"></span>Pared 1 · tramo bajo</td><td>140 × 128</td><td class="r">1.79</td><td class="r">6</td></tr>
+  <tr><td><span class="sw" style="background:var(--mate)"></span>Murito (cara + canto)</td><td>40 × 128 + 5 × 128</td><td class="r">0.58</td><td class="r">1</td></tr>
+  <tr><td><span class="sw" style="background:var(--mate)"></span>Pared 3 · cara del murete</td><td>160 × 128</td><td class="r">2.05</td><td class="r">6</td></tr>
+  <tr><td><span class="sw" style="background:var(--mate)"></span>Tope del murete + canto junto a la puerta</td><td>160 × 9 + 16 × 128</td><td class="r">0.35</td><td class="r">2</td></tr>
+  <tr><td><span class="sw" style="background:var(--mate)"></span>Tiras de 8 cm al pie de las paredes</td><td>≈ 5.7 m lineales</td><td class="r">—</td><td class="r">2</td></tr>
+  <tr class="tot"><td colspan="2">Mate</td><td class="r">7.4</td><td class="r">25 → <u>28</u> con +10 %</td></tr>
+  <tr><td><span class="sw" style="background:var(--gloss)"></span>Pared 2 · derecha</td><td>210 × 180</td><td class="r">3.78</td><td class="r">12</td></tr>
+  <tr><td><span class="sw" style="background:var(--gloss)"></span>Pared 1 · 60 cm junto a la pared 2</td><td>60 × 180</td><td class="r">1.08</td><td class="r">3</td></tr>
+  <tr class="tot"><td colspan="2">Brillante paredes</td><td class="r">4.9</td><td class="r">15 → <u>17</u> con +10 %</td></tr>
+  <tr><td><span class="sw" style="background:var(--lav)"></span>Lavadero (detalle abajo)</td><td>todas las caras</td><td class="r">3.1</td><td class="r">12</td></tr>
+  <tr class="tot"><td colspan="2">Lavadero</td><td class="r">3.1</td><td class="r">12 → <u>14</u> con +15 %</td></tr>
+</table>
+<div class="cap">Por qué hay más piezas que m² ÷ 0.36: en las paredes de 1.80, cada columna usa 3 piezas (dos enteras + una cortada en 52 cm, y el sobrante de 8 cm va al pie). Al final de cada pared queda una columna cortada (25–40 cm) cuyo resto casi nunca se aprovecha.</div>
+</div>
+
+<h2 id="paredes">Dónde va cada uno · paredes vistas desde adentro</h2>
+<div class="grid2">
+  <div class="card"><div class="dwgtitle">Pared 1 · fondo</div><svg id="p1"></svg></div>
+  <div class="card"><div class="dwgtitle">Pared 2 · derecha (la del lavadero)</div><svg id="p2"></svg></div>
+  <div class="card"><div class="dwgtitle">Pared 3 · frente (murete y puerta)</div><svg id="p3"></svg></div>
+  <div class="card"><div class="dwgtitle">Pared 4 · izquierda (bajo el alero)</div><svg id="p4"></svg></div>
+</div>
+<div class="cap">Las líneas son las juntas de 60 × 60: primera junta a 8 cm del piso, luego 68, 128 y 180 cm. Los números dentro son las piezas de cada tramo.</div>
+
+<h2 id="lav">Lavadero · piezas del forrado</h2>
+<div class="grid2">
+  <div class="card"><div class="dwgtitle">Vista de frente (desde el patio)</div><svg id="lv"></svg></div>
+  <div class="card">
+  <table>
+    <tr><th>Parte</th><th>Qué se forra</th><th class="r">Piezas</th></tr>
+    <tr><td>Repisa de arriba 50 × 40</td><td>encima, abajo y canto</td><td class="r">2</td></tr>
+    <tr><td>Losa de abajo + fondo de poza 50 × 105</td><td>encima, abajo y canto</td><td class="r">4</td></tr>
+    <tr><td>Pata / pared final 50 × 87</td><td>dos caras + cantos</td><td class="r">3</td></tr>
+    <tr><td>Divisor 50 × 27</td><td>dos caras + canto</td><td class="r">1</td></tr>
+    <tr><td>Borde frontal de la poza 60 × 27</td><td>dos caras + tope</td><td class="r">1</td></tr>
+    <tr><td>Tiras de canto 5–6 cm</td><td>≈ 4 m lineales</td><td class="r">1</td></tr>
+    <tr class="tot"><td colspan="2">Total (+15 % → 14)</td><td class="r">12</td></tr>
+  </table>
+  <div class="cap">Si la parte de abajo de las losas no se forra (solo se pinta), ahorras unas 3 piezas, pero igual compra 14: los cortes chicos se rompen fácil.</div>
+  </div>
+</div>
+
+<h2>Al comprar</h2>
+<div class="card">
+<ol class="notes">
+  <li>Todas las cajas de un mismo modelo deben ser del <b>mismo lote / tono / calibre</b> (viene impreso en la caja). Revísalo antes de pagar.</li>
+  <li>Confirma cuántas piezas trae la caja y si el modelo existe en <b>mate y brillante</b>; si no, elige el par antes de comprar.</li>
+  <li>El conteo es con juntas de 2–3 mm y la distribución del 3D. Si el maestro decide otra distribución, el número casi no cambia gracias al margen.</li>
+  <li>El piso no está incluido en esta lista.</li>
+</ol>
+</div>
+</main>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const C = {mate: '#e8e3da', gloss: '#cfe1f0', lav: '#f3d9b8'};
+function el(svg, tag, a, txt) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in a) e.setAttribute(k, a[k]);
+  if (txt != null) e.textContent = txt;
+  svg.append(e); return e;
+}
+// Elevación de una pared: zonas {x0, x1, h, t, n (piezas)}; extras: rectángulos punteados con texto
+function wall(id, W, zones, extras = []) {
+  const svg = document.getElementById(id), TOP = 200;
+  svg.setAttribute('viewBox', `-30 -14 ${W + 64} ${TOP + 48}`);
+  const Y = h => TOP - h;
+  el(svg, 'rect', {x: 0, y: 0, width: W, height: TOP, fill: '#fbfaf8', stroke: '#c9c2b6', 'stroke-dasharray': '3 3'});
+  for (const z of zones) {
+    el(svg, 'rect', {x: z.x0, y: Y(z.h), width: z.x1 - z.x0, height: z.h, fill: C[z.t], stroke: '#555', 'stroke-width': 0.8});
+    // juntas
+    const g = el(svg, 'g', {stroke: '#8d867b', 'stroke-width': 0.5});
+    for (let x = z.x0 + 60; x < z.x1 - 0.5; x += 60) el(g, 'line', {x1: x, y1: Y(0), x2: x, y2: Y(z.h)});
+    for (const h of [8, 68, 128]) if (h < z.h) el(g, 'line', {x1: z.x0, y1: Y(h), x2: z.x1, y2: Y(h)});
+    if (z.n != null) {
+      const cx = (z.x0 + z.x1) / 2, cy = Y(z.h - 22);
+      el(svg, 'circle', {cx, cy, r: 11, fill: '#fff', stroke: '#1f1d1a', 'stroke-width': 1});
+      el(svg, 'text', {x: cx, y: cy + 4.5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700}, z.n);
+    }
+    // ancho abajo
+    el(svg, 'line', {x1: z.x0, y1: TOP + 12, x2: z.x1, y2: TOP + 12, stroke: '#1f1d1a', 'stroke-width': 0.7});
+    el(svg, 'text', {x: (z.x0 + z.x1) / 2, y: TOP + 24, 'text-anchor': 'middle', 'font-size': 10}, Math.round(z.x1 - z.x0));
+  }
+  for (const e of extras) {
+    el(svg, 'rect', {x: e.x0, y: Y(e.h1), width: e.x1 - e.x0, height: e.h1 - e.h0, fill: e.fill || 'none', stroke: '#1f1d1a', 'stroke-dasharray': '4 3', 'stroke-width': 0.9});
+    el(svg, 'text', {x: (e.x0 + e.x1) / 2, y: Y((e.h0 + e.h1) / 2) + 3.5, 'text-anchor': 'middle', 'font-size': 10, fill: '#333'}, e.txt);
+  }
+  // alturas a la derecha
+  const hs = [...new Set(zones.map(z => z.h))];
+  for (const h of [0, 8, 68, 128, 180].filter(h => h <= Math.max(...hs))) {
+    el(svg, 'line', {x1: W + 2, y1: Y(h), x2: W + 8, y2: Y(h), stroke: '#1f1d1a', 'stroke-width': 0.7});
+    el(svg, 'text', {x: W + 10, y: Y(h) + 3.5, 'font-size': 10}, h);
+  }
+  el(svg, 'text', {x: -26, y: Y(TOP) + 10, 'font-size': 9, fill: '#777'}, 'cm');
+}
+wall('p1', 240, [
+  {x0: 0, x1: 40, h: 128, t: 'mate', n: 1},
+  {x0: 40, x1: 180, h: 128, t: 'mate', n: 6},
+  {x0: 180, x1: 240, h: 180, t: 'gloss', n: 3}],
+  [{x0: 190, x1: 240, h0: 0, h1: 87, txt: 'lavadero'}]);
+wall('p2', 210, [{x0: 0, x1: 210, h: 180, t: 'gloss', n: 12}],
+  [{x0: 0, x1: 110, h0: 0, h1: 87, txt: 'lavadero'}, {x0: 115, x1: 175, h0: 0, h1: 87, txt: 'lavadora'}]);
+wall('p3', 240, [{x0: 0, x1: 160, h: 128, t: 'mate', n: 6}],
+  [{x0: 160, x1: 240, h0: 0, h1: 200, txt: 'puerta'}, {x0: 0, x1: 160, h0: 128, h1: 200, txt: 'abierto (hacia la cocina)'}]);
+wall('p4', 205, [{x0: 0, x1: 205, h: 128, t: 'mate', n: 8}]);
+
+// Lavadero visto de frente: z 0→110 a lo largo de la pared 2, alto 0→87
+(function () {
+  const svg = document.getElementById('lv'), Hh = 87, Y = h => Hh - h;
+  svg.setAttribute('viewBox', '-26 -16 160 128');
+  const r = (z0, z1, h0, h1, t, dash) => el(svg, 'rect', {x: z0, y: Y(h1), width: z1 - z0, height: h1 - h0,
+    fill: t ? C.lav : 'none', stroke: '#444', 'stroke-width': 0.7, ...(dash ? {'stroke-dasharray': '3 2'} : {})});
+  r(0, 40, 82, 87, 1);           // repisa superior
+  r(0, 105, 55, 60, 1);          // losa inferior + fondo
+  r(40, 45, 60, 87, 1);          // divisor
+  r(105, 110, 0, 87, 1);         // pata
+  r(45, 105, 60, 87, 1);         // borde frontal
+  r(0, 105, 0, 55, 0, 1);        // hueco libre
+  const t = (x, y, s, fs = 6.5) => el(svg, 'text', {x, y, 'font-size': fs, 'text-anchor': 'middle'}, s);
+  t(20, Y(84.5) + 2.2, 'repisa', 5); t(75, Y(73) + 2.5, 'borde de la poza');
+  t(52, Y(57.5) + 2.2, 'losa / fondo', 5); t(52, Y(28), 'hueco libre (sin pata)', 6);
+  t(124, Y(43), 'pata', 6);
+  // cotas
+  const dim = (x1, x2, y, s) => { el(svg, 'line', {x1, y1: y, x2, y2: y, stroke: '#1f1d1a', 'stroke-width': 0.5}); t((x1 + x2) / 2, y - 2, s, 6); };
+  dim(0, 40, -6, '40'); dim(45, 105, -6, '60'); dim(0, 110, 100, '110');
+  for (const h of [0, 55, 60, 82, 87]) { el(svg, 'line', {x1: -6, y1: Y(h), x2: -2, y2: Y(h), stroke: '#1f1d1a', 'stroke-width': 0.5}); el(svg, 'text', {x: -8, y: Y(h) + 2, 'font-size': 5.5, 'text-anchor': 'end'}, h); }
+})();
+</script>
+</body>
+</html>
