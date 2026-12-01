@@ -107,7 +107,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-syst
     <details open>
       <summary><span class="ico">◫</span>Lavadero<span class="val" id="vLav"></span></summary>
       <div class="pane">
-        <div class="row on" id="tGloss"><span>Brillo en las paredes cercanas</span><span class="sw"></span></div>
+        <div class="row on" id="tGloss"><span>Brillo en las paredes</span><span class="sw"></span></div>
         <div class="hint">Apagado: la pared 2 y los 60 cm de la pared 1 quedan mate. El lavadero siempre es brillante.</div>
         <div class="tiles" id="lavList"></div>
       </div>
@@ -652,15 +652,15 @@ target = acab; layer = 'acab';
 const E = 0.012;
 const glossWall = [];   // piezas que van en brillante (se pueden pasar a mate desde el menú)
 const lavTiles = [];    // piezas que forran el lavadero
-tileBox(1.40, 1.28, E, 0.40, 0, 0, M.tileMate);                     // pared 1, tramo bajo
+glossWall.push(tileBox(1.40, 1.28, E, 0.40, 0, 0, M.tileGloss));                     // pared 1, tramo bajo
 glossWall.push(tileBox(0.60, 1.80, E, 1.80, 0, 0, M.tileGloss));    // pared 1, 60 cm junto a la pared 2
-tileBox(0.40, 1.28, E, 0, 0, 0.05, M.tileMate);                     // cara del murito
-tileBox(E, 1.28, 0.05, 0.40, 0, 0, M.tileMate);                     // canto del murito
+glossWall.push(tileBox(0.40, 1.28, E, 0, 0, 0.05, M.tileGloss));                     // cara del murito
+glossWall.push(tileBox(E, 1.28, 0.05, 0.40, 0, 0, M.tileGloss));                     // canto del murito
 glossWall.push(tileBox(E, 1.80, D, W - E, 0, 0, M.tileGloss));      // pared 2
-tileBox(W - DOOR_W, 1.28, E, DOOR_W, 0, D - E, M.tileMate);         // pared 3, cara interior del murete
-tileBox(W - DOOR_W, E, T / 2 + E, DOOR_W, MURETE_H, D - E, M.tileMate); // tope del murete hasta el eje
-tileBox(E, 1.28, T + E, DOOR_W - E, 0, D - E, M.tileMate);          // canto del murete junto a la puerta
-tileBox(E, 1.28, D - 0.05, 0, 0, 0.05, M.tileMate);                 // pared 4
+glossWall.push(tileBox(W - DOOR_W, 1.28, E, DOOR_W, 0, D - E, M.tileGloss));         // pared 3, cara interior del murete
+glossWall.push(tileBox(W - DOOR_W, E, T / 2 + E, DOOR_W, MURETE_H, D - E, M.tileGloss)); // tope del murete hasta el eje
+glossWall.push(tileBox(E, 1.28, T + E, DOOR_W - E, 0, D - E, M.tileGloss));          // canto del murete junto a la puerta
+glossWall.push(tileBox(E, 1.28, D - 0.05, 0, 0, 0.05, M.tileGloss));                 // pared 4
 label('Porcelanato brillante · hasta 1.80', W - 0.05, 1.72, 1.85);
 label('Porcelanato mate · hasta 1.28', 0.05, 1.16, 0.55);
 label('Tope del murete forrado hasta el eje', 1.95, MURETE_H + 0.06, D + 0.02);
@@ -1162,7 +1162,7 @@ function setTile(id) {
 }
 
 // Lavadero: porcelanato propio (o igual que las paredes) y brillo encendido/apagado
-let lavId = 'ppy', glossOn = true;
+let lavId = 'same', glossOn = true;
 function setLav(id) {
   lavId = id;
   const tex = getTile(id === 'same' ? tileId : id);
@@ -1471,7 +1471,7 @@ function save() {
   if (!ready) return;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({acabOn, roofOpen, roofOpt, isDay, lightsOn, glossOn,
-      showLabels, high, tileId, lavId, floorId, doorId, doorOpen, winOpen, rackOpen, equipOn, eqState}));
+      showLabels, high, tileId, lavId, lavV: 2, floorId, doorId, doorOpen, winOpen, rackOpen, equipOn, eqState}));
   } catch {}
 }
 // Guardar después de cualquier toque en el menú
@@ -1545,7 +1545,8 @@ renderer.shadowMap.enabled = high;
 renderer.setPixelRatio(high ? Math.min(devicePixelRatio, 1.5) : 0.8);
 setRoofOpt(saved.roofOpt === 'B' ? 'B' : 'A');
 setTile(valid(TILE_OPTIONS, saved.tileId, 'perla'));
-setLav(saved.lavId === 'same' ? 'same' : valid(TILE_OPTIONS, saved.lavId, 'ppy'));
+// v2: el lavadero va con el mismo porcelanato de las paredes (decisión del 01/12/2026)
+setLav(saved.lavV !== 2 || saved.lavId === 'same' ? 'same' : valid(TILE_OPTIONS, saved.lavId, 'same'));
 applyGloss();
 setFloor(valid(FLOOR_OPTIONS, saved.floorId, 'mollendo'));
 setDoorDesign(valid(DOOR_OPTIONS, saved.doorId, 'rama'));
